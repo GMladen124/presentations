@@ -29,6 +29,19 @@ Shared contract between designer and backend: a controller passes plain data to 
 JavaScript). The designer never writes SQL; the backend developer never writes CSS. Agree on a new page or JSON route
 by naming it and the data it carries, then each builds their side.
 
+## Working with GitHub (forks and branches)
+
+- The template is https://github.com/GMladen18/flask-starter. Each team works in **its own fork** of it (the `origin` remote).
+  Never push to the template or open pull requests against it; `gh` commands always get `--repo <team owner>/<repo>`.
+- Each student works on **their own branch** `student/<name>` (created by `/save` the first time). Never commit on `main`.
+- `main` is protected by the ruleset in `.github/rulesets/protect-main.json`: changes arrive only through a pull request
+  with one approval from a teammate and a passing `tests` check (`.github/workflows/tests.yml`). Merge commits only.
+  Never force-push, never bypass the protection, never delete branches.
+- The loop: `/save` (commit, merge the latest `main` into the branch, push, open or update the pull request) ->
+  a teammate runs `/review` (explain, approve, merge) -> everyone runs `/sync` (merge `main` into their branch).
+- Template improvements come in with `/sync` ("get the template updates", via an `upstream` remote) and then go
+  through a pull request like any other change.
+
 ## Design inspiration (Awwwards MCP)
 
 `.mcp.json` adds the community `awwwards-mcp` server (not made by Awwwards). It needs Node.js 22.13 or newer and no account or key. `/new-design` uses it to find award-winning sites as inspiration: ideas only, never copy their code, text, images or logos. If it is not available, design without it.
@@ -70,8 +83,9 @@ Detailed per-folder rules are in `.claude/rules/` and load automatically when yo
 | `/new-design` | Look-and-feel interview (whole app or one page/section), Awwwards inspiration, 3 options to compare in `/design-lab`, then applies the chosen one and writes `DESIGN.md` |
 | `/next` | Builds the next unchecked item of the build plan, verifies it, ticks it |
 | `/add-feature` | Short interview that adds new items to the build plan |
-| `/save` | Tests, commits and pushes the student's work |
-| `/sync` | Pulls teammates' work and makes the project run again |
+| `/save` | Tests, commits on the student's branch, pushes and opens/updates a pull request |
+| `/review` | Explains a teammate's pull request, then approves and merges it (or asks for changes) |
+| `/sync` | Merges the team's latest `main` into the student's branch and makes the project run again |
 
 ## Automatic checks (hooks in `.claude/settings.json`)
 
@@ -96,4 +110,4 @@ Detailed per-folder rules are in `.claude/rules/` and load automatically when yo
 - Follow `DESIGN.md` for anything visual. If a request conflicts with it, ask before deviating.
 - Never commit `instance/`, `*.sqlite` or `.env` files.
 - Finish a task only when the tests pass and the app starts.
-- Teammates work in parallel on `main`: keep changes small and tell the student to `/save` often and `/sync` before starting work.
+- Teammates work in parallel, each on their own branch: keep changes and pull requests small, and tell the student to `/save` often and `/sync` before starting work.

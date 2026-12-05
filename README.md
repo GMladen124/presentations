@@ -35,26 +35,51 @@ You should see something like `uv 0.x.x`.
 
 ## 3. Get the project
 
-You need **Git**: it downloads the project and shares your work with the team.
+The team shares its work through **GitHub**. You need a free [GitHub](https://github.com/) account and two tools:
+**Git** (saves versions of the project) and the **GitHub CLI** `gh` (lets Claude send your work to the team).
+
+### Install Git and the GitHub CLI (one time only)
 
 - **Windows:** install **Git for Windows** from [git-scm.com/downloads/win](https://git-scm.com/downloads/win).
   Run the installer and click *Next* on every screen (keep the defaults). Claude Code needs it too.
+  Then, in PowerShell: `winget install --id GitHub.cli` (no `winget`? Use the installer from [cli.github.com](https://cli.github.com/)).
 - **Mac:** run `git --version`. If it offers to install the developer tools, click *Install*.
-- **Linux:** check with `git --version` (install the `git` package if it is missing).
+  Then install `gh` from [cli.github.com](https://cli.github.com/) (or `brew install gh` if you use Homebrew).
+- **Linux:** check with `git --version` (install the `git` package if it is missing), then follow
+  [the GitHub CLI install steps](https://github.com/cli/cli#linux--bsd).
 
-**One teammate** makes the team's own copy on GitHub (you need a free [GitHub](https://github.com/) account):
-
-1. On this project's GitHub page click the green **Use this template** button, then **Create a new repository**.
-2. Give it a name (for example `our-recipe-app`) and click **Create repository**.
-3. Add the teammates: **Settings → Collaborators → Add people**.
-
-**Everyone** then copies the team's repository to their computer. On its GitHub page click the green **Code**
-button, copy the address, and run in the terminal:
+**Close the terminal and open a new one**, then connect `gh` to your GitHub account:
 ```bash
-git clone https://github.com/GMladen18/flask-starter.git
-cd flask-starter
+gh auth login
 ```
-(Use the real name of your repository. Don't use **Download ZIP**: without Git, `/save` and `/sync` can't share your work.)
+Choose **GitHub.com**, **HTTPS**, *Yes* to "Authenticate Git with your GitHub credentials", and **Login with a web browser**.
+Copy the code it shows, press Enter, and paste the code in the browser.
+
+### One teammate: make the team's copy (a fork)
+
+1. Open [https://github.com/GMladen18/flask-starter](https://github.com/GMladen18/flask-starter) and click **Fork** (top right). Pick your account as *Owner*, give it a name
+   (for example `our-recipe-app`) and click **Create fork**. This is now your team's own project.
+2. In your fork, open the **Actions** tab and click **I understand my workflows, go ahead and enable them**.
+   This lets GitHub run the tests on every change. (Skip it and nothing can ever be added to `main`.)
+3. Add the teammates (and your mentor): **Settings → Collaborators → Add people**. They must accept the invitation
+   they get by email.
+4. Copy the fork to your computer (next part), then protect `main` by running this once inside the project folder
+   (put in your GitHub name and the fork's name):
+   ```bash
+   gh api repos/<your-github-name>/<fork-name>/rulesets --method POST --input .github/rulesets/protect-main.json
+   ```
+   Now nobody, not even you, can change `main` directly: every change arrives as a *pull request* that passes the tests
+   and that a teammate approves. Working alone? Add your mentor as a collaborator, so somebody can approve your work.
+
+### Everyone: copy the team's fork to your computer
+
+Open **your team's fork** on GitHub (not the original template!), click the green **Code** button, copy the address,
+and run in the terminal:
+```bash
+git clone <address>
+cd <fork-name>
+```
+(Don't use **Download ZIP**: without Git, `/save` and `/sync` can't share your work.)
 
 ## 4. Run it
 
@@ -155,12 +180,29 @@ Each teammate picks a role. Claude asks which one you have and focuses on that p
 |------|--------------|
 | `/next` | Builds the next item of your plan and tells you where to look |
 | `/add-feature` | You have a new idea? A short chat adds it to the plan |
-| `/save` | Checks your work, saves it and shares it with the team |
-| `/sync` | Brings in your teammates' work (do this before you start) |
+| `/save` | Checks your work, saves it on your branch and opens a pull request for the team |
+| `/review` | Look at a teammate's pull request: Claude explains it, you approve and merge it (or ask for changes) |
+| `/sync` | Brings the team's finished work into your branch (do this before you start) |
 | `/new-design` | Design the whole app or one page/part: 3 options to compare in the browser (see below) |
 
 Claude also tidies your code and runs the tests automatically, and it won't say "done" while the tests fail.
 To fill the app with sample content, run `uv run flask --app flask_template seed-db` (after `init-db`).
+
+### How the team shares work
+
+- **Your own branch.** Everybody works on their own copy of the code, a *branch* called `student/<your-name>`.
+  Claude makes it the first time you type `/save`. `main` is the team's finished version.
+- **`/save`** saves your work, brings in what teammates already finished, sends it to GitHub and opens a
+  **pull request**: a request to add your work to `main`. Claude gives you its link.
+- **GitHub checks it.** It runs the tests on your pull request. After a few minutes you see a green ✓ (or a red ✗:
+  ask Claude to fix it and `/save` again).
+- **A teammate reviews it** with **`/review`**. Claude explains your changes to them in plain words; they approve it and
+  it is merged into `main`, or they ask for changes (fix them and `/save` again).
+- **Everyone types `/sync`** to get the merged work into their own branch. Do it every time you start working.
+- **Updates from the template:** when your mentor says the template has improvements, type `/sync` and ask Claude
+  to "get the template updates". They reach `main` through a pull request like everything else.
+
+Small pull requests are easier to review: `/save` after every finished step.
 
 ### Make it beautiful: 3 designs to choose from
 
@@ -228,6 +270,7 @@ Edit `flask_template/templates/hello/index.html`, save the file, and refresh the
 | `CLAUDE.md` | Instructions that tell Claude how this project is organized |
 | `.claude/rules/` | Short rules Claude follows for each part (pages, database, HTML, tests) |
 | `.claude/skills/` | The commands: `new-project`, `new-design`, `next`, `add-feature`, `save`, `sync` |
+| `.github/` | GitHub settings: the tests that run on every pull request, and the rule that protects `main` |
 | `.claude/hooks/` | Automatic tidy-up after edits and the "tests must pass" check |
 | `.mcp.json` | Extra tools for Claude: the Awwwards design inspiration server |
 | `instance/flask_template.sqlite` | The database itself (created by `init-db`) |
@@ -250,6 +293,11 @@ To start over with an empty database, stop the app and run `uv run flask --app f
 | Install error with `<!DOCTYPE html>` | Run the command again. On Mac you can use `brew install --cask claude-code` instead. |
 | `/mcp` shows *awwwards* as failed, or Claude says the Awwwards tools are missing | Check `node --version` (needs 22.13 or newer, see the design section), then restart `claude`. It still works without it, just without the inspiration search. |
 | `/design-lab` says "Not Found" | Start the app with `--debug` (the command in step 4). The design lab only exists while developing. |
+| `gh: command not found` / `'gh' is not recognized` | Close the terminal and open a new one. Still not working? Install the GitHub CLI again (step 3). |
+| Push rejected: `protected branch` / `Changes must be made through a pull request` | You tried to save straight into `main`. Type `/save`: Claude moves your work to your own branch. |
+| The pull request waits for `tests` forever | The fork's **Actions** are not turned on (step 3, "make the team's copy", point 2). |
+| The pull request has a red ✗ | The tests failed. Ask Claude "why did the tests fail on GitHub?", fix it, `/save` again. |
+| "You can't approve your own pull request" | That is on purpose: a teammate must approve it with `/review`. |
 | The browser says "can't connect" | Make sure the terminal still shows `Running on http://127.0.0.1:8000`. |
 
 Still stuck? Copy the red error text and ask your mentor.

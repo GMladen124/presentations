@@ -6,7 +6,7 @@
 
 ## Inspiration
 
-<Apps or sites the team likes, and what is liked about them.>
+<Apps or sites the team likes, and what is liked about them. Awwwards references with links and what was borrowed from each.>
 
 ## Design tokens
 
@@ -38,6 +38,18 @@ These are the values used in the CSS variables at the top of `flask_template/sta
 
 <How much animation, and which things move (buttons, cards, page load, scroll...). Always respect reduced-motion settings.>
 
+## Libraries
+
+| Library | Version | Used for | Loaded on |
+|---------|---------|----------|-----------|
+| <e.g. GSAP + ScrollTrigger> | <3.13.0> | <scroll animations> | <home page> |
+
+Fonts: <font names and where they come from (Google Fonts, Fontshare, self-hosted)>.
+
+## Pages and sections
+
+<Short notes on the design chosen for specific pages or parts (header, cards, login page...), added each time `/new-design` is used for one.>
+
 ## Extras
 
 <Icons, illustrations, background, logo idea.>
@@ -46,3 +58,5 @@ These are the values used in the CSS variables at the top of `flask_template/sta
 
 - Language of this file and of everything shown to the student: <Bulgarian | English>. Code, file names and comments stay in English.
 - Follow the frontend rules in `.claude/rules/` (static, javascript, templates). Colours and sizes always come from the tokens above, never hard-coded.
+- Use the libraries above (same versions) before adding new ones; add any new one to the table.
+- For new design ideas, run `/new-design` again: it shows 3 options in the design lab (`/design-lab`).

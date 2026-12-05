@@ -29,6 +29,10 @@ Shared contract between designer and backend: a controller passes plain data to 
 JavaScript). The designer never writes SQL; the backend developer never writes CSS. Agree on a new page or JSON route
 by naming it and the data it carries, then each builds their side.
 
+## Design inspiration (Awwwards MCP)
+
+`.mcp.json` adds the community `awwwards-mcp` server (not made by Awwwards). It needs Node.js 22.13 or newer and no account or key. `/new-design` uses it to find award-winning sites as inspiration: ideas only, never copy their code, text, images or logos. If it is not available, design without it.
+
 ## AI access
 
 Claude Code runs through OpenRouter (`model` and `env` in `.claude/settings.json`). Each student's key is in
@@ -41,7 +45,7 @@ Claude Code runs through OpenRouter (`model` and `env` in `.claude/settings.json
 - Fill the database with sample data: `uv run flask --app flask_template seed-db` (after `init-db`)
 - Run tests: `uv run pytest`
 - Check/format Python: `uv run ruff check --fix .` and `uv run ruff format .` (a hook already does this after every edit)
-- Add a Python dependency: `uv add <package>` (never `pip install`). Frontend has no dependencies: no npm.
+- Add a Python dependency: `uv add <package>` (never `pip install`). Frontend libraries load from pinned CDN URLs in templates: no npm, no build step.
 
 ## Layout
 
@@ -52,7 +56,8 @@ Claude Code runs through OpenRouter (`model` and `env` in `.claude/settings.json
 - `flask_template/seed.py`: sample data for `seed-db`; add a few realistic rows for every new table.
 - `flask_template/templates/`: HTML (Jinja), one subfolder per controller, all extend `base.html`.
 - `flask_template/static/css/style.css`: all CSS; colours and sizes are variables in `:root` (the design tokens from `DESIGN.md`).
-- `flask_template/static/js/`: vanilla JavaScript, `main.js` everywhere, `<feature>.js` per page.
+- `flask_template/static/js/`: JavaScript (libraries allowed, see `.claude/rules/javascript.md`), `main.js` everywhere, `<feature>.js` per page.
+- Design lab: `/design-lab` (only while developing) shows design options side by side. Drafts live in `templates/design_lab/<topic>/{a,b,c}.html`, `static/css/lab/` and `static/js/lab/`, and are deleted once one is chosen.
 - `tests/`: mirrors the package: `tests/controllers/`, `tests/models/`; `test_smoke.py` opens every page and fails on a crash.
 
 Detailed per-folder rules are in `.claude/rules/` and load automatically when you touch those files.
@@ -62,7 +67,7 @@ Detailed per-folder rules are in `.claude/rules/` and load automatically when yo
 | Command | What it does |
 |---------|--------------|
 | `/new-project` | Interview about the idea, writes `PROJECT.md` and the build plan |
-| `/new-design` | Interview about the look, writes `DESIGN.md` and sets the CSS tokens |
+| `/new-design` | Look-and-feel interview (whole app or one page/section), Awwwards inspiration, 3 options to compare in `/design-lab`, then applies the chosen one and writes `DESIGN.md` |
 | `/next` | Builds the next unchecked item of the build plan, verifies it, ticks it |
 | `/add-feature` | Short interview that adds new items to the build plan |
 | `/save` | Tests, commits and pushes the student's work |
@@ -86,7 +91,7 @@ Detailed per-folder rules are in `.claude/rules/` and load automatically when yo
 
 ## General rules
 
-- Keep it simple: small functions, plain Python and vanilla JavaScript, no extra frameworks (no ORM, no npm, no CSS framework) unless asked.
+- Keep it simple: small functions, plain Python. Frontend libraries (GSAP, Swiper, Chart.js...) are fine when the design needs them, loaded from pinned CDN URLs; no ORM, no npm or build step, no SPA framework (React/Vue) and no CSS utility framework (Tailwind/Bootstrap) unless asked.
 - Match the style of the existing code. `controllers/hello.py` and `models/messages.py` are the reference example.
 - Follow `DESIGN.md` for anything visual. If a request conflicts with it, ask before deviating.
 - Never commit `instance/`, `*.sqlite` or `.env` files.

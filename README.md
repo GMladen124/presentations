@@ -157,21 +157,48 @@ Each teammate picks a role. Claude asks which one you have and focuses on that p
 | `/add-feature` | You have a new idea? A short chat adds it to the plan |
 | `/save` | Checks your work, saves it and shares it with the team |
 | `/sync` | Brings in your teammates' work (do this before you start) |
-| `/new-design` | The design interview (see below) |
+| `/new-design` | Design the whole app or one page/part: 3 options to compare in the browser (see below) |
 
 Claude also tidies your code and runs the tests automatically, and it won't say "done" while the tests fail.
 To fill the app with sample content, run `uv run flask --app flask_template seed-db` (after `init-db`).
 
-### Make it beautiful: the design interview
+### Make it beautiful: 3 designs to choose from
 
-The designer types `/new-design`. Claude asks, in Bulgarian or English, how the app should feel: mood, colours,
-letters, shapes, movement and layout. It offers ready-made options to choose from, then writes `DESIGN.md`
-and sets the colours and fonts in the CSS.
+The designer types `/new-design`. You can design **the whole app** or **just one page or part** of it
+(for example "the home page", "the header" or "the recipe cards"). Claude asks a few short questions, in Bulgarian
+or English: mood, colours, movement and what matters most on the screen.
 
-Then start the app and refresh the browser: you see the new colours and fonts right away. Tell Claude what to change
-("more colour", "less movement") and repeat until you like it.
+Then Claude looks for inspiration among award-winning websites on [Awwwards](https://www.awwwards.com/) and builds
+**3 different designs** (A, B and C). Start the app and open:
 
-**Optional, for the designer:** let Claude look at the page itself in a real browser (needs [Node.js](https://nodejs.org/)):
+**http://localhost:8000/design-lab**
+
+You see the three designs side by side. Use the **Phone / Computer** buttons to see them at both sizes, and
+"Open design A on its own" to try the animations full screen. Then tell Claude what you want:
+
+- "I like B": Claude applies B to the real app.
+- "The layout of A with the colours of C": Claude mixes them and shows you the mix.
+- "B, but less pink and bigger titles": Claude changes B, and you refresh the page.
+- "None of them": say what you don't like, and Claude makes 3 new ones.
+
+When you have chosen, Claude puts the design into the real pages, writes it down in `DESIGN.md` and removes the drafts.
+The design lab only works on your computer while you develop. It is never part of the finished site.
+
+Designs can use ready-made **JavaScript libraries** for animations, smooth scrolling, sliders, charts, icons or 3D
+(for example GSAP, Swiper or Three.js) and fonts from Google Fonts. There is nothing to install: they load from the internet.
+
+#### For the designer: install Node.js (one time only)
+
+The Awwwards inspiration and the browser preview need **Node.js 22.13 or newer**. Without it, `/new-design` still works,
+just without the Awwwards search. Install the **LTS** version from [nodejs.org](https://nodejs.org/), open a new terminal and check:
+```bash
+node --version
+```
+The first time you start `claude` after that, it asks whether to use the **awwwards** server from this project: choose *Yes*.
+Type `/mcp` to check that it says *connected*. (The Awwwards server is a free community tool, not made by Awwwards.
+Claude only takes ideas from those sites, never their texts, pictures or code.)
+
+**Optional:** let Claude look at the designs itself in a real browser, at phone and computer size:
 ```bash
 claude mcp add playwright -- npx @playwright/mcp@latest
 ```
@@ -193,7 +220,8 @@ Edit `flask_template/templates/hello/index.html`, save the file, and refresh the
 | `flask_template/seed.py` | Sample content for the database (`seed-db`) |
 | `flask_template/templates/` | What the pages look like (HTML) |
 | `flask_template/static/css/style.css` | Colors, fonts and layout (CSS). The design variables are at the top |
-| `flask_template/static/js/` | JavaScript: animations and interactions |
+| `flask_template/static/js/` | JavaScript: animations and interactions (libraries are allowed) |
+| `flask_template/templates/design_lab/` | Design drafts (A, B, C) shown at `/design-lab`, deleted after you choose |
 | `tests/` | Automatic checks (run with `uv run pytest`) |
 | `PROJECT.md` | Your idea and build plan (created by the interview) |
 | `DESIGN.md` | How the app should look (created by the design interview) |
@@ -201,6 +229,7 @@ Edit `flask_template/templates/hello/index.html`, save the file, and refresh the
 | `.claude/rules/` | Short rules Claude follows for each part (pages, database, HTML, tests) |
 | `.claude/skills/` | The commands: `new-project`, `new-design`, `next`, `add-feature`, `save`, `sync` |
 | `.claude/hooks/` | Automatic tidy-up after edits and the "tests must pass" check |
+| `.mcp.json` | Extra tools for Claude: the Awwwards design inspiration server |
 | `instance/flask_template.sqlite` | The database itself (created by `init-db`) |
 
 To start over with an empty database, stop the app and run `uv run flask --app flask_template init-db` again.
@@ -219,6 +248,8 @@ To start over with an empty database, stop the app and run `uv run flask --app f
 | Claude asks you to log in, or says `401` / `Invalid API key` | Check the key in `.claude/settings.local.json` (copied completely, inside the quotes). Logged in to a Claude account before? Type `/logout` and start `claude` again. |
 | `402` / "Insufficient credits" | The OpenRouter key has no credit left. Ask your mentor. |
 | Install error with `<!DOCTYPE html>` | Run the command again. On Mac you can use `brew install --cask claude-code` instead. |
+| `/mcp` shows *awwwards* as failed, or Claude says the Awwwards tools are missing | Check `node --version` (needs 22.13 or newer, see the design section), then restart `claude`. It still works without it, just without the inspiration search. |
+| `/design-lab` says "Not Found" | Start the app with `--debug` (the command in step 4). The design lab only exists while developing. |
 | The browser says "can't connect" | Make sure the terminal still shows `Running on http://127.0.0.1:8000`. |
 
 Still stuck? Copy the red error text and ask your mentor.

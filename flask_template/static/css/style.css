@@ -84,3 +84,56 @@ h3 {
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+/* Design lab (/design-lab): compare design options side by side. A team tool, not part of the app's look. */
+.design-lab main {
+    max-width: none;
+    margin: 2rem auto;
+}
+
+.lab-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.lab-toolbar button[aria-pressed="false"] {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.lab-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1000px) {
+    .lab-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.lab-option h2 {
+    margin: 0 0 0.5rem;
+}
+
+.lab-frame {
+    height: 75vh;
+    overflow: hidden;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: var(--color-surface);
+    margin-bottom: 0.5rem;
+}
+
+.lab-grid[data-size="phone"] .lab-frame {
+    max-width: 390px;
+}
+
+.lab-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    transform-origin: top left;
+}

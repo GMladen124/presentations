@@ -357,7 +357,7 @@ code --install-extension esbenp.prettier-vscode
 
 1. Отвори **github.com/GMladen18/flask-starter** → **Fork** (горе вдясно)
 2. *Owner*: ти → име (напр. `our-recipe-app`) → **Create fork**
-3. Във fork-а: раздел **Actions** → **I understand my workflows, go ahead and enable them**
+3. Във fork-а: раздел **Actions** → жълтият надпис **„Workflows aren't being run on this forked repository"** → **I understand my workflows, go ahead and enable them**
 4. **Settings → Collaborators → Add people**: съотборниците и ментора
 5. Съотборниците **приемат поканата** от имейла
 
@@ -365,7 +365,7 @@ code --install-extension esbenp.prettier-vscode
 
 > **Бележки:** Само един човек прави това, останалите гледат на неговия екран. Actions са автоматичните
 > проверки на GitHub (пускат тестовете при всеки pull request); във fork са изключени по подразбиране.
-> Нека всички проверят имейла си за поканата сега.
+> Нека всички проверят имейла си за поканата сега. Проверката е на следващия слайд: не я пропускайте.
 
 ---
 
@@ -374,7 +374,7 @@ code --install-extension esbenp.prettier-vscode
 
 1. Отвори **github.com/GMladen18/express-starter** → **Fork** (горе вдясно)
 2. *Owner*: ти → име (напр. `our-recipe-app`) → **Create fork**
-3. Във fork-а: раздел **Actions** → **I understand my workflows, go ahead and enable them**
+3. Във fork-а: раздел **Actions** → жълтият надпис **„Workflows aren't being run on this forked repository"** → **I understand my workflows, go ahead and enable them**
 4. **Settings → Collaborators → Add people**: съотборниците и ментора
 5. Съотборниците **приемат поканата** от имейла
 
@@ -382,7 +382,29 @@ code --install-extension esbenp.prettier-vscode
 
 > **Бележки:** Само един човек прави това, останалите гледат на неговия екран. Actions са автоматичните
 > проверки на GitHub (пускат тестовете при всеки pull request); във fork са изключени по подразбиране.
-> Нека всички проверят имейла си за поканата сега.
+> Нека всички проверят имейла си за поканата сега. Проверката е на следващия слайд.
+
+---
+
+## C2б. Проверка: Actions наистина ли работят?
+`track: all`
+
+**Във fork-а** (не в шаблона!): раздел **Actions**.
+
+| Виждаш | Значи | Какво да направиш |
+|---|---|---|
+| списък с **tests** (може и 0 пускания) | ✓ всичко е наред | продължаваш към C3 |
+| жълт надпис *„Workflows aren't being run…"* | изключени са | натисни бутона **„I understand my workflows…"** |
+| празно е, няма никакъв **tests** | GitHub не го е разпознал | виж бележките вдясно ↓ |
+
+✓ След това, на **всеки pull request** във fork-а, GitHub пуска проверка **tests** (виждаш я под PR-а).
+
+> **Бележки:** Понякога (особено при fork на шаблон) GitHub не регистрира workflow-а, дори след като
+> си натиснал бутона. Тогава най-просто е да **пипнеш файла `.github/workflows/tests.yml`** през pull
+> request: добави в края му един ред коментар (например `# check`), запази, `/save`, и след като
+> проверката се появи, махни реда. Веднъж появи ли се, работи за всички следващи PR-и. Тази стъпка е
+> важна и се пропуска най-лесно: без нея pull request-ите остават заключени, колкото и добре да са
+> написани. Не продължавайте към C3, докато не видите **tests**.
 
 ---
 
@@ -527,12 +549,69 @@ claude
 - **Mac / Linux:** `ANTHROPIC_AUTH_TOKEN="sk-or-v1-ключ" claude`
 - **Windows:** `$env:ANTHROPIC_AUTH_TOKEN="sk-or-v1-ключ"; claude`
 
-После обикновеното `claude` работи. ✓ Проверка: `/status` → OpenRouter
+После обикновеното `claude` работи.
+
+✓ **Проверка:** напиши `/status` → трябва да пише **OpenRouter**. Ако не: името на файла, кавичките,
+целият ключ (D2).
+
+После **втория** `claude` показва още няколко екрана (доверие в папката, MCP): не ги подминавай —
+**следващият слайд** (D3б).
 
 > **Бележки:** Първият екран още не чете файла с ключа, затова е този заобиколен път. Направи го на живо.
-> Ако `/status` не показва OpenRouter, ключът не е прочетен: името на файла, кавичките, целият ключ.
-> Claude ще попита за роля и (ако няма `PROJECT.md`) ще предложи интервю за идеята: засега може да
-> кажат, че ще започнат по-късно. Интервюто е задача за product owner-а след част 2.
+> След `/status` всеки трябва да види OpenRouter, преди да продължим. Екранът „Select login method" се
+> появява само първия път: след `Ctrl + C` и повторното пускане вече не пита за вход.
+
+---
+
+## D3б. Първи екран: въпросите на Claude Code
+`track: all`
+
+Отгоре надолу излизат няколко екрана. **Отговаряш с ↑ ↓ и `Enter`:**
+
+| Екран | Какво показва | Отговор |
+|---|---|---|
+| **1. Тема** | *„Choose the text style…"* | избери **Dark** или **Light** (по вкус) |
+| **2. Начин на вход** | *„Select login method"* | ❌ **Не избирай нищо** → `Ctrl + C` (вижте D3) |
+| **3. Терминал** | *„Use Claude Code's terminal setup?"* | **Yes** (да) |
+| **4. Доверие в папката** | *„Do you trust the files in this folder?"* | **Yes, proceed** → това е **нашият** проект, който клонирахте в C3 |
+| **5. MCP сървър** | *„New MCP server found in this project: awwwards"* | избери **„Use this MCP server"** (стрелка ↑) → `Enter` |
+
+⚠️ За **MCP** по подразбиране е избрано *„Continue without using…"*. Ако просто натиснеш `Enter`,
+**Awwwards няма да работи** (вдъхновението за дизайнера, D8).
+
+✓ След това: `/status` → **OpenRouter**, и `/mcp` → **awwwards** *connected*.
+
+> **Бележки:** Този ред е обратен на обичайния навик: при темата и доверието „да", а при MCP трябва да
+> смениш избора с ↑. Затова наблегни: **Enter на MCP = без Awwwards**. Ако някой вече е продължил без
+> MCP: `claude mcp reset-project-choices` в терминала и рестартирай `claude`.
+> „Trust the files" — кажи защо е безопасно: папката е fork на нашия шаблон, който сме прегледали.
+
+---
+
+## D3в. Първи разговор: за какво пита Claude (агентът)
+`track: all`
+
+След тези екрани **Claude започва разговор** и пита за проекта — това не са настройки, а разговор:
+
+1. **„На какъв език да говорим?“ / „Which language do you prefer?“**
+   → **Български** (или English).
+2. **„Каква роля имаш?“** → **product owner**, **designer / frontend** или **backend developer**.
+   → Не си сигурен? Избери такава: сменя се по-късно.
+3. **„Няма `PROJECT.md` — да направим ли интервюто за идеята?“**
+   → **Сега: Не / по-късно.** `PROJECT.md` е идеята и планът на екипа: прави го product owner-ът
+   в част 2 (слайд C6).
+
+**Разрешения (permissions):** преди да пусне команда или да промени файл, Claude пита **Yes / No**.
+Прочети какво пише. Съмняваш се? **No**, и питай какво ще направи. *„Yes, and don't ask again"* —
+само за безопасни неща като четене на файлове.
+
+Можеш и просто да **пишеш какво искаш** на български: Claude прочита `CLAUDE.md` и правилата на проекта.
+
+> **Бележки:** Дай 2 минути на всички да минат екраните, да изберат език и роля. Не позволявай
+> `/new-project` сега: идеята се решава в част 2, след като екипът се е събрал. Ако някой вече е
+> направил `PROJECT.md` по погрешка, кажи му да го остави: оправя се с product owner-а.
+> Ролята не е ключалка: просто фокус. Ще я пита пак следващия път.
+> Внимание при разрешения с думите *delete, reset, rm, init-db*: там почти винаги е „No" или първо питаш.
 
 ---
 
@@ -667,6 +746,7 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 | `no such table` | базата липсва: `uv run flask --app flask_template init-db` |
 | браузърът: *can't connect* | терминалът показва ли `Running on http://127.0.0.1:8000`? |
 | Claude пита за login | D3 |
+| Awwwards липсва в `/mcp` | D3б стъпка 5, или `claude mcp reset-project-choices` |
 | Грешка с ключа (401, unauthorized) | името на файла, кавичките, целият ключ (D2) |
 | Нищо от горното | копирай **целия** текст на грешката и питай Claude или ментора |
 
@@ -686,6 +766,7 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 | `The table ... does not exist` | `npm run db:init` (и `npm run db:seed`) |
 | браузърът: *can't connect* | терминалът показва ли `Running on http://localhost:8000`? |
 | Claude пита за login | D3 |
+| Awwwards липсва в `/mcp` | D3б стъпка 5, или `claude mcp reset-project-choices` |
 | Грешка с ключа (401, unauthorized) | името на файла, кавичките, целият ключ (D2) |
 | Нищо от горното | копирай **целия** текст на грешката и питай Claude или ментора |
 
@@ -702,8 +783,11 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 - [ ] `gh auth status` → *Logged in*
 - [ ] `uv --version`
 - [ ] Проектът е clone-нат и отворен във VS Code
+- [ ] (собственик на fork-а) в **Actions** се вижда **tests**, а не жълт надпис (C2б)
 - [ ] http://localhost:8000 показва сайта
 - [ ] `claude` → `/status` показва OpenRouter
+- [ ] Минал си екраните на Claude Code: тема, доверие в папката, **MCP awwwards = Use** (D3б)
+- [ ] Claude попита за език и роля; каза, че `PROJECT.md` идва в част 2 (D3в)
 - [ ] (дизайнер) `node --version` → 22.13+, `/mcp` → awwwards *connected*
 
 **Следва част 2:** работа в екип с GitHub и как е устроен проектът.
@@ -722,8 +806,11 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 - [ ] `gh auth status` → *Logged in*
 - [ ] `node --version` → 22.13+ и `npm --version`
 - [ ] Проектът е clone-нат и отворен във VS Code
+- [ ] (собственик на fork-а) в **Actions** се вижда **tests**, а не жълт надпис (C2б)
 - [ ] http://localhost:8000 показва сайта
 - [ ] `claude` → `/status` показва OpenRouter
+- [ ] Минал си екраните на Claude Code: тема, доверие в папката, **MCP awwwards = Use** (D3б)
+- [ ] Claude попита за език и роля; каза, че `PROJECT.md` идва в част 2 (D3в)
 - [ ] (дизайнер) `/mcp` → awwwards *connected*
 
 **Следва част 2:** работа в екип с GitHub и как е устроен проектът.

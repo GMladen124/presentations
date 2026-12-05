@@ -51,8 +51,8 @@ You need **Git**: it downloads the project and shares your work with the team.
 **Everyone** then copies the team's repository to their computer. On its GitHub page click the green **Code**
 button, copy the address, and run in the terminal:
 ```bash
-git clone <address>
-cd <repository-name>
+git clone https://github.com/GMladen18/flask-starter.git
+cd flask-starter
 ```
 (Use the real name of your repository. Don't use **Download ZIP**: without Git, `/save` and `/sync` can't share your work.)
 

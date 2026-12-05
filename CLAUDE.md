@@ -1,0 +1,94 @@
+# Flask starter app
+
+A small Flask + SQLite app built by a student team. Follows the layout of the official Flask tutorial
+(https://flask.palletsprojects.com/en/stable/tutorial/layout/): application factory, blueprints, `instance/` folder.
+The students are beginners: explain things in plain, non-technical words, in the language noted in `PROJECT.md`.
+
+## First thing in every session
+
+1. If `PROJECT.md` does not exist, the team has not defined its idea yet. Run the `new-project` skill (an interview in
+   Bulgarian or English) before anything else. Do not build anything until `PROJECT.md` exists.
+2. If `PROJECT.md` exists but `DESIGN.md` does not, suggest that the designer runs `new-design` (the look-and-feel
+   interview). It is a suggestion; do not block other work on it.
+3. Ask the student which role they have (if they have not said): **product owner**, **designer / frontend**, or
+   **backend developer**. Work mainly in that role's area (table below), and say so if a request needs another role's
+   files, because teammates may be editing them. Roles guide focus; they are not locks.
+
+@PROJECT.md
+@DESIGN.md
+
+## Roles
+
+| Role | Owns | Works in | Starts with |
+|------|------|----------|-------------|
+| Product owner | The idea, scope and build plan | `PROJECT.md` | `/new-project` |
+| Designer / frontend | How it looks and feels, JavaScript | `DESIGN.md`, `static/`, `templates/` | `/new-design` |
+| Backend developer | Data, logic and tests | `controllers/`, `models/`, `schema.sql`, `tests/` | the build plan in `PROJECT.md` |
+
+Shared contract between designer and backend: a controller passes plain data to a template (or returns JSON for
+JavaScript). The designer never writes SQL; the backend developer never writes CSS. Agree on a new page or JSON route
+by naming it and the data it carries, then each builds their side.
+
+## AI access
+
+Claude Code runs through OpenRouter (`model` and `env` in `.claude/settings.json`). Each student's key is in
+`.claude/settings.local.json` (git-ignored): never read, print, copy or commit that file.
+
+## Commands
+
+- Create/reset the database: `uv run flask --app flask_template init-db` (wipes all data: tell the student and ask first)
+- Run the app: `uv run flask --app flask_template run --debug --port 8000`
+- Fill the database with sample data: `uv run flask --app flask_template seed-db` (after `init-db`)
+- Run tests: `uv run pytest`
+- Check/format Python: `uv run ruff check --fix .` and `uv run ruff format .` (a hook already does this after every edit)
+- Add a Python dependency: `uv add <package>` (never `pip install`). Frontend has no dependencies: no npm.
+
+## Layout
+
+- `flask_template/__init__.py`: `create_app()`, wiring only. No routes or SQL.
+- `flask_template/controllers/`: routes (Flask blueprints). Read the request, call models, return a page, redirect or JSON.
+- `flask_template/models/`: all SQL, one module per table.
+- `flask_template/schema.sql`: the database shape (no data in it).
+- `flask_template/seed.py`: sample data for `seed-db`; add a few realistic rows for every new table.
+- `flask_template/templates/`: HTML (Jinja), one subfolder per controller, all extend `base.html`.
+- `flask_template/static/css/style.css`: all CSS; colours and sizes are variables in `:root` (the design tokens from `DESIGN.md`).
+- `flask_template/static/js/`: vanilla JavaScript, `main.js` everywhere, `<feature>.js` per page.
+- `tests/`: mirrors the package: `tests/controllers/`, `tests/models/`; `test_smoke.py` opens every page and fails on a crash.
+
+Detailed per-folder rules are in `.claude/rules/` and load automatically when you touch those files.
+
+## Skills (what students type)
+
+| Command | What it does |
+|---------|--------------|
+| `/new-project` | Interview about the idea, writes `PROJECT.md` and the build plan |
+| `/new-design` | Interview about the look, writes `DESIGN.md` and sets the CSS tokens |
+| `/next` | Builds the next unchecked item of the build plan, verifies it, ticks it |
+| `/add-feature` | Short interview that adds new items to the build plan |
+| `/save` | Tests, commits and pushes the student's work |
+| `/sync` | Pulls teammates' work and makes the project run again |
+
+## Automatic checks (hooks in `.claude/settings.json`)
+
+- After every edit of a `.py` file, `ruff` fixes and formats it; leftover problems are sent back to you to fix.
+- Before you finish, `pytest` runs; if tests fail you are sent back to fix them. Do not work around this.
+- If browser tools (Playwright) are available, use them to look at pages you build, at phone and desktop width.
+
+## Adding a feature (follow this order)
+
+1. Table: edit `schema.sql`, then re-run `init-db` (tell the student this wipes the data).
+2. Model: functions in `models/<name>.py`.
+3. Controller: a blueprint in `controllers/<name>.py`, registered in `controllers/__init__.py`.
+4. Template: `templates/<name>/<page>.html` extending `base.html`, styled with the existing tokens and classes.
+5. JavaScript (only if the design needs interaction or animation): `static/js/<name>.js`, loaded from the template.
+6. Tests: `tests/models/test_<name>.py` and `tests/controllers/test_<name>.py`.
+7. Run `uv run pytest`, then start the app and try it in the browser.
+
+## General rules
+
+- Keep it simple: small functions, plain Python and vanilla JavaScript, no extra frameworks (no ORM, no npm, no CSS framework) unless asked.
+- Match the style of the existing code. `controllers/hello.py` and `models/messages.py` are the reference example.
+- Follow `DESIGN.md` for anything visual. If a request conflicts with it, ask before deviating.
+- Never commit `instance/`, `*.sqlite` or `.env` files.
+- Finish a task only when the tests pass and the app starts.
+- Teammates work in parallel on `main`: keep changes small and tell the student to `/save` often and `/sync` before starting work.

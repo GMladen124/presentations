@@ -1,0 +1,43 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION": "deepseek/deepseek-v4.1-flash-1017",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "DeepSeek V4.1 Flash",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "DeepSeek via OpenRouter"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(uv run flask --app flask_template seed-db)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run python \"$CLAUDE_PROJECT_DIR/.claude/hooks/test_gate.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

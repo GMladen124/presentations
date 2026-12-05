@@ -1,0 +1,28 @@
+[project]
+name = "flask_template"
+version = "0.1.0"
+description = "A starter Flask project for students"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff>=0.17.1",
+]
+
+[build-system]
+requires = ["flit_core<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# E/F: errors and unused code, I: import order, UP: modern syntax, B: likely bugs
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,86 @@
+:root {
+    /* Design tokens: the only place colours, fonts and sizes are defined.
+       Everything below uses var(--name). Values come from DESIGN.md. */
+    --color-bg: #f4f6fb;
+    --color-surface: #fff;
+    --color-text: #222;
+    --color-primary: #3b6cf6;
+    --color-on-primary: #fff;
+    --color-accent: #f59e0b;
+    --font-body: system-ui, sans-serif;
+    --font-heading: var(--font-body);
+    --radius: 6px;
+    --shadow: 0 1px 3px rgb(0 0 0 / 10%);
+    --transition: 150ms ease;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--color-bg);
+    color: var(--color-text);
+    margin: 0;
+}
+
+main {
+    max-width: 480px;
+    margin: 4rem auto;
+    padding: 0 1rem;
+}
+
+form {
+    display: flex;
+    gap: 0.5rem;
+}
+
+input {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 1rem;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+li {
+    background: var(--color-surface);
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    list-style: none;
+}
+
+ul {
+    padding: 0;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
+}
+
+/* A short message after an action, e.g. "Please type a name." */
+.flash {
+    padding: 0.75rem;
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Hidden on screen but read aloud by screen readers (e.g. labels next to a placeholder). */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

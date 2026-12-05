@@ -1,0 +1,224 @@
+# My Flask App 🐍
+
+A tiny website you can run on your own computer and change however you like.
+It starts as a "Hello, World!" example that remembers names in a small database (SQLite),
+and you turn it into **your own idea** with the help of Claude Code.
+
+🇧🇬 [Прочети на български](README.bg.md)
+
+## 1. Open a terminal
+
+- **Windows:** press the Windows key, type `PowerShell`, press Enter.
+- **Mac:** press `Cmd + Space`, type `Terminal`, press Enter.
+- **Linux:** press `Ctrl + Alt + T`.
+
+## 2. Install uv (one time only)
+
+`uv` is a small tool that installs Python for you and runs the project.
+Copy the line for your computer, paste it into the terminal, press Enter.
+
+**Windows (PowerShell):**
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+**Mac and Linux:**
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Now **close the terminal and open a new one**, then check that it worked:
+```bash
+uv --version
+```
+You should see something like `uv 0.x.x`.
+
+## 3. Get the project
+
+You need **Git**: it downloads the project and shares your work with the team.
+
+- **Windows:** install **Git for Windows** from [git-scm.com/downloads/win](https://git-scm.com/downloads/win).
+  Run the installer and click *Next* on every screen (keep the defaults). Claude Code needs it too.
+- **Mac:** run `git --version`. If it offers to install the developer tools, click *Install*.
+- **Linux:** check with `git --version` (install the `git` package if it is missing).
+
+**One teammate** makes the team's own copy on GitHub (you need a free [GitHub](https://github.com/) account):
+
+1. On this project's GitHub page click the green **Use this template** button, then **Create a new repository**.
+2. Give it a name (for example `our-recipe-app`) and click **Create repository**.
+3. Add the teammates: **Settings → Collaborators → Add people**.
+
+**Everyone** then copies the team's repository to their computer. On its GitHub page click the green **Code**
+button, copy the address, and run in the terminal:
+```bash
+git clone <address>
+cd <repository-name>
+```
+(Use the real name of your repository. Don't use **Download ZIP**: without Git, `/save` and `/sync` can't share your work.)
+
+## 4. Run it
+
+```bash
+uv run flask --app flask_template init-db
+uv run flask --app flask_template run --debug --port 8000
+```
+
+The first command creates the database (you only need it once). The second starts the app.
+The first time, this takes a minute: it downloads Python and Flask. After that it starts instantly.
+
+Now open **http://localhost:8000** in your browser. 🎉
+
+To stop the app, go to the terminal and press `Ctrl + C`.
+
+## 5. Build your own idea with Claude Code
+
+[Claude Code](https://code.claude.com/docs/en/overview) is an AI helper that writes the app with you.
+You don't need a Claude account: your mentor gives you a key (see below). (Full official guide: [Terminal guide for new users](https://code.claude.com/docs/en/terminal-guide).)
+
+### Install Claude Code (one time only)
+
+**Windows:** you need Git for Windows (step 3).
+Then open **PowerShell** (`Win + X`, then *Windows PowerShell*; the line must start with `PS`) and run:
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+**Mac and Linux:** in the terminal run:
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+It shows no progress while it downloads, so wait until you see **"Claude Code successfully installed!"**.
+Then **close the terminal and open a new one** and check:
+```bash
+claude --version
+```
+
+### Add your key (one time only)
+
+This project talks to the AI through **OpenRouter**. Your mentor gives you a key: a secret password that starts
+with `sk-or-`. In the project's `.claude` folder (next to `settings.json`) create a new file called
+`settings.local.json` with this content, and paste your key between the quotes:
+
+```json
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "sk-or-v1-paste-your-key-here"
+  }
+}
+```
+
+This file stays on your computer only: it is in `.gitignore`, so `/save` never shares it.
+Never paste the key anywhere else (not in code, chats or screenshots).
+
+### Start it
+
+Go into the project folder (step 3) and run:
+
+```bash
+claude
+```
+
+Type `/status` to check that it uses OpenRouter.
+
+**First start asks for a theme and a "login method"?** That first screen does not read the key from the file yet.
+Don't pick a login method. Press `Ctrl + C` and start it once with the key typed in the terminal:
+
+- **Mac / Linux:** `ANTHROPIC_AUTH_TOKEN="sk-or-v1-your-key" claude`
+- **Windows (PowerShell):** `$env:ANTHROPIC_AUTH_TOKEN="sk-or-v1-your-key"; claude`
+
+After that, plain `claude` works.
+
+A few things to know: you can't click in the terminal (use the arrow keys); `Esc` stops Claude if it is busy;
+`/help` shows the commands; type `exit` to leave.
+
+The first time, it will **interview you** about your idea, in Bulgarian or English, as you prefer.
+You don't need to know anything technical: just describe what you want to make.
+At the end it writes your idea and a step-by-step plan into a file called `PROJECT.md`.
+
+Then type `/next`. It builds your app one small step at a time and checks that it works.
+Open **http://localhost:8000** (step 4) to see each change. Want to change the idea later? Type `/new-project`.
+
+### Team roles
+
+Each teammate picks a role. Claude asks which one you have and focuses on that part of the project:
+
+| Role | Does | Starts with |
+|------|------|-------------|
+| Product owner | Defines the idea and the plan (`PROJECT.md`) | the interview above (`/new-project`) |
+| Designer / frontend | Colours, fonts, animations, JavaScript | `/new-design` |
+| Backend developer | Data, logic and tests | the build plan in `PROJECT.md` |
+
+### Handy commands
+
+| Type | What happens |
+|------|--------------|
+| `/next` | Builds the next item of your plan and tells you where to look |
+| `/add-feature` | You have a new idea? A short chat adds it to the plan |
+| `/save` | Checks your work, saves it and shares it with the team |
+| `/sync` | Brings in your teammates' work (do this before you start) |
+| `/new-design` | The design interview (see below) |
+
+Claude also tidies your code and runs the tests automatically, and it won't say "done" while the tests fail.
+To fill the app with sample content, run `uv run flask --app flask_template seed-db` (after `init-db`).
+
+### Make it beautiful: the design interview
+
+The designer types `/new-design`. Claude asks, in Bulgarian or English, how the app should feel: mood, colours,
+letters, shapes, movement and layout. It offers ready-made options to choose from, then writes `DESIGN.md`
+and sets the colours and fonts in the CSS.
+
+Then start the app and refresh the browser: you see the new colours and fonts right away. Tell Claude what to change
+("more colour", "less movement") and repeat until you like it.
+
+**Optional, for the designer:** let Claude look at the page itself in a real browser (needs [Node.js](https://nodejs.org/)):
+```bash
+claude mcp add playwright -- npx @playwright/mcp@latest
+```
+
+> Changing what the app remembers (new kind of information) may reset the database. Claude will tell you before it does.
+
+## 6. Change something yourself
+
+Open the project folder in an editor (for example [VS Code](https://code.visualstudio.com/)).
+Edit `flask_template/templates/hello/index.html`, save the file, and refresh the browser. The page changes right away.
+
+| File | What it does |
+|------|--------------|
+| `flask_template/__init__.py` | Creates and configures the app (`create_app`) |
+| `flask_template/controllers/` | The pages (routes): receive a request, return a page |
+| `flask_template/models/` | Database queries (all the SQL lives here) |
+| `flask_template/db.py` | Opens the database connection |
+| `flask_template/schema.sql` | The shape of the database |
+| `flask_template/seed.py` | Sample content for the database (`seed-db`) |
+| `flask_template/templates/` | What the pages look like (HTML) |
+| `flask_template/static/css/style.css` | Colors, fonts and layout (CSS). The design variables are at the top |
+| `flask_template/static/js/` | JavaScript: animations and interactions |
+| `tests/` | Automatic checks (run with `uv run pytest`) |
+| `PROJECT.md` | Your idea and build plan (created by the interview) |
+| `DESIGN.md` | How the app should look (created by the design interview) |
+| `CLAUDE.md` | Instructions that tell Claude how this project is organized |
+| `.claude/rules/` | Short rules Claude follows for each part (pages, database, HTML, tests) |
+| `.claude/skills/` | The commands: `new-project`, `new-design`, `next`, `add-feature`, `save`, `sync` |
+| `.claude/hooks/` | Automatic tidy-up after edits and the "tests must pass" check |
+| `instance/flask_template.sqlite` | The database itself (created by `init-db`) |
+
+To start over with an empty database, stop the app and run `uv run flask --app flask_template init-db` again.
+
+## Something went wrong?
+
+| Problem | Fix |
+|---------|-----|
+| `uv: command not found` / `'uv' is not recognized` | Close the terminal and open a new one. Still not working? Repeat step 2. |
+| `No such file or directory` / `Cannot find path` | You are in the wrong folder. Repeat the `cd` command in step 3. |
+| `Address already in use` | The app is already running in another terminal window. Close it, or press `Ctrl + C` there. |
+| Windows says scripts are disabled | Use the exact command from step 2, including `-ExecutionPolicy ByPass`. |
+| `'irm' is not recognized` | You are in CMD, not PowerShell. Open PowerShell (`Win + X`, then *Windows PowerShell*). |
+| `claude: command not found` / `'claude' is not recognized` | Close the terminal and open a new one. Still not working? Mac/Linux: run `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc` (use `~/.bashrc` on Linux) and open a new terminal. Windows: see the [troubleshooting guide](https://code.claude.com/docs/en/terminal-guide#windows-troubleshooting). |
+| `Claude Code on Windows requires either Git for Windows...` | Install Git for Windows (see step 3), then open a new PowerShell. |
+| Claude asks you to log in, or says `401` / `Invalid API key` | Check the key in `.claude/settings.local.json` (copied completely, inside the quotes). Logged in to a Claude account before? Type `/logout` and start `claude` again. |
+| `402` / "Insufficient credits" | The OpenRouter key has no credit left. Ask your mentor. |
+| Install error with `<!DOCTYPE html>` | Run the command again. On Mac you can use `brew install --cask claude-code` instead. |
+| The browser says "can't connect" | Make sure the terminal still shows `Running on http://127.0.0.1:8000`. |
+
+Still stuck? Copy the red error text and ask your mentor.

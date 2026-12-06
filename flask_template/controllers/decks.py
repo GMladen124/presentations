@@ -74,17 +74,32 @@ def index():
     )
 
 
-@bp.route("/search")
-def search_slides():
-    """Search as JSON for js/search.js: slides with ?q=word on the student's path."""
-    word, results = _search_results()
-    for result in results:
-        result["url"] = url_for(
-            "decks.show",
-            slug=result.pop("presentation_slug"),
-            slide_slug=result.pop("slug"),
-        )
-    return jsonify(word=word, results=results)
+@bp.route("/search-index.json")
+def search_index():
+    """Every slide's visible text as JSON; js/search.js searches it in the browser.
+
+    The search runs in the browser, so it also works when the site is saved
+    as plain files (the `freeze` command, for Netlify).
+    """
+    return jsonify(
+        min_length=search.MIN_LENGTH,
+        max_results=search.MAX_RESULTS,
+        context=search.CONTEXT,
+        slides=[
+            {
+                "presentation": slide["presentation_title"],
+                "track": slide["track"],
+                "title": slide["title"],
+                "text": search.slide_text(slide["html"]),
+                "url": url_for(
+                    "decks.show",
+                    slug=slide["presentation_slug"],
+                    slide_slug=slide["slug"],
+                ),
+            }
+            for slide in slides.get_all_slides()
+        ],
+    )
 
 
 @bp.route("/presentation/<slug>")
@@ -96,6 +111,8 @@ def show(slug, slide_slug=None):
     out of the arrows. The path is picked with ?track=python (remembered in
     a cookie) or comes from that cookie. Without a slide in the link, the
     deck opens on the last slide the student saw (also a cookie).
+    js/deck.js makes the same choices in the browser, for the saved copy
+    of the site (the `freeze` command).
     """
     presentation = presentations.get_by_slug(slug)
     if presentation is None:
@@ -150,6 +167,8 @@ def read(slug):
 
     Shows the slides for everyone and for the student's path, in order.
     The search field in the top bar works as on the start screen (?q=word).
+    The slides of the other path come with the page too, hidden, so
+    js/read.js can show them when the path changes in the browser.
     """
     presentation = presentations.get_by_slug(slug)
     if presentation is None:
@@ -163,7 +182,7 @@ def read(slug):
         render_template(
             "decks/read.html",
             presentation=presentation,
-            slides=slides.get_for_presentation(presentation["id"], track),
+            slides=all_slides,
             track=track,
             choose=choose,
             word=word,

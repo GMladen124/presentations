@@ -1,0 +1,4 @@
+# Netlify hosts the site as plain files: `freeze` saves every page into build/.
+[build]
+  command = "pip install uv && uv run flask --app flask_template freeze"
+  publish = "build"

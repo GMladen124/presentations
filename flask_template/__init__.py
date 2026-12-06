@@ -26,6 +26,10 @@ def create_app(test_config=None):
 
     seed.init_app(app)
 
+    from . import freeze
+
+    freeze.init_app(app)
+
     from .controllers import register_controllers
 
     register_controllers(app)

@@ -221,3 +221,6 @@ __marimo__/
 
 # Claude Code local settings (contain your API key)
 .claude/settings.local.json
+
+# Netlify link to the project (local only)
+.netlify/

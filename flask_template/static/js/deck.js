@@ -39,15 +39,34 @@ document.addEventListener("DOMContentLoaded", () => {
         return allSlides.filter((slide) => ["all", track].includes(slide.dataset.track || "all"));
     }
 
+    // Pick the path and the opening slide here too: the saved copy of the site
+    // (Netlify) is the same page for everyone, without a server reading cookies.
+    const visible = allSlides.find((slide) => !slide.hidden);
+    let track = currentTrack();
+    // A link to a Python or Node.js slide opens that slide's path.
+    if (visible && !["all", track].includes(visible.dataset.track)) track = visible.dataset.track;
+    deck.dataset.track = track;
+
     let slides = onTrack();
+
+    const slugOf = (slide) => (slide.dataset.url || "").split("/").pop();
+    let start = visible;
+    // Opened without a slide in the link: go back to the last slide seen.
+    if (deck.hasAttribute("data-resume")) {
+        const last = readCookie(`slide_${deck.dataset.presentation}`);
+        start = slides.find((slide) => slugOf(slide) === last) || start;
+    }
+    if (!slides.includes(start)) start = slides[0];
+    allSlides.forEach((slide) => {
+        slide.hidden = slide !== start;
+    });
 
     const current = deck.querySelector("[data-current]");
     const total = deck.querySelector("[data-total]");
     const progress = deck.querySelector("[data-progress]");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canAnimate = !reduceMotion && typeof gsap !== "undefined";
-    // The page opens on the slide from the link (the one that is not hidden).
-    let index = Math.max(0, slides.findIndex((slide) => !slide.hidden));
+    let index = Math.max(0, slides.indexOf(start));
 
     // Keep the original headline, so it can be split again next time.
     allSlides.forEach((slide) => {
@@ -137,9 +156,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Remember the slide on screen, so the deck opens there next time.
     function remember(slide) {
         const name = deck.dataset.presentation;
-        const slug = (slide.dataset.url || "").split("/").pop();
+        const slug = slugOf(slide);
         if (!name || !slug) return;
-        document.cookie = `slide_${name}=${slug}; path=/; max-age=31536000; SameSite=Lax`;
+        saveCookie(`slide_${name}`, slug);
     }
 
     // Opened from the plain link and sent back to the last slide: show that
@@ -148,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (opened && opened.dataset.url && location.pathname !== opened.dataset.url) {
         history.replaceState(null, "", opened.dataset.url + location.search);
     }
+    if (opened) remember(opened);
 
     function show(next) {
         const clamped = Math.max(0, Math.min(slides.length - 1, next));
@@ -197,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
             event.preventDefault();
             const track = link.dataset.trackPick;
             const onScreen = slides[index];
-            document.cookie = `track=${track}; path=/; max-age=31536000; SameSite=Lax`;
+            saveCookie("track", track);
             deck.dataset.track = track;
             slides = onTrack();
             index = Math.max(0, slides.indexOf(onScreen));

@@ -1,7 +1,7 @@
 {# The search field and its results, in the top bar. The page passes
    search_action (where the form goes without JavaScript), word, results and min_length. #}
 <form class="search" action="{{ search_action }}" method="get" role="search"
-      data-search data-search-url="{{ url_for('decks.search_slides') }}"
+      data-search data-search-url="{{ url_for('decks.search_index') }}"
       data-min-length="{{ min_length }}">
     <label class="search-label" for="search-q">Търси в слайдовете</label>
     <div class="search-row">

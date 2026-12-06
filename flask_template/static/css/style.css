@@ -194,8 +194,48 @@ body.deck-page main {
     white-space: nowrap;
 }
 
+.deck-header-end {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* The student's path in the top bar ("Път: Python"); a click goes back to the choice. */
+.deck-track {
+    color: var(--color-text);
+    text-decoration: none;
+    border: 2px solid var(--color-text);
+    padding: 0.1rem 0.5rem;
+    white-space: nowrap;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.deck-track:hover,
+.deck-track:focus-visible {
+    background: var(--color-text);
+    color: var(--color-surface);
+}
+
+/* Only the label of the chosen path is shown. */
+.deck [data-track-label],
+.reading [data-track-label] {
+    display: none;
+}
+
+.deck[data-track="all"] [data-track-label="all"],
+.deck[data-track="python"] [data-track-label="python"],
+.deck[data-track="node"] [data-track-label="node"],
+.reading[data-track="all"] [data-track-label="all"],
+.reading[data-track="python"] [data-track-label="python"],
+.reading[data-track="node"] [data-track-label="node"] {
+    display: inline;
+}
+
 .deck-stage {
     display: grid;
+    /* minmax(0, ...) keeps wide content (swipeable demos) from stretching
+       the slide past the screen on a phone. */
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     padding: clamp(1.5rem, 4vw, 4rem) 0;
     overflow: hidden;
@@ -470,6 +510,243 @@ body.deck-page main {
     transform: translateX(5px);
 }
 
+/* The "QR" button under the presentations, and the big QR code of the site it opens
+   (a native popover: Esc, a click on it or outside it hides it). */
+.picker-qr {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    letter-spacing: 0.04em;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius);
+    padding: 0.7rem clamp(0.9rem, 2vw, 1.3rem);
+    box-shadow: 4px 4px 0 0 var(--color-text);
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition);
+}
+
+.picker-qr:hover,
+.picker-qr:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 0 var(--color-primary);
+}
+
+.qr {
+    margin: auto;
+    padding: 0;
+    border: 2px solid var(--color-text);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 8px 8px 0 0 var(--color-primary);
+}
+
+.qr::backdrop {
+    background: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+
+.qr-close {
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.6rem, 1.5vw, 1rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.qr-code {
+    display: block;
+    width: min(78vw, 68vh, 560px);
+    height: auto;
+}
+
+.qr-code path {
+    stroke: var(--color-text);
+}
+
+.qr-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(0.95rem, 2vw, 1.35rem);
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+    text-align: center;
+    max-width: min(78vw, 560px);
+}
+
+
+/* Search in the top bar of the start screen: a compact field; the results open
+   as a sheet under the bar, over the page (a long list scrolls inside it). */
+.deck-header-search {
+    z-index: 2;
+}
+
+.search {
+    display: block;
+    order: 3;
+    flex: 1 1 100%;
+}
+
+.search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border: 2px solid var(--color-text);
+    background: var(--color-surface);
+    box-shadow: 3px 3px 0 0 var(--color-text);
+    transition: box-shadow var(--transition);
+}
+
+.search-row:focus-within {
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+}
+
+.search-input {
+    font: inherit;
+    font-family: var(--font-body);
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 1rem;
+    color: var(--color-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0.4rem 0.7rem;
+    min-width: 0;
+}
+
+.search-input:focus {
+    outline: none;
+}
+
+.search-input::placeholder {
+    font-family: var(--font-body);
+    color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+.search-input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search-button {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.85rem;
+    color: var(--color-on-primary);
+    background: var(--color-text);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0 0.85rem;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.search-button:hover,
+.search-button:focus-visible {
+    background: var(--color-primary);
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    right: 0;
+    width: min(40rem, 100%);
+    max-height: min(70vh, 42rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+    padding: 0.6rem;
+    background: var(--color-bg);
+    border: 2px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-family: var(--font-body);
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 1rem;
+}
+
+.search-results:not(:has(*)) {
+    display: none;
+}
+
+.search-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.search-hit {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-text);
+    padding: 0.7rem 0.9rem;
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.search-hit:hover,
+.search-hit:focus-visible {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+}
+
+.search-hit-deck {
+    justify-self: start;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    background: var(--color-text);
+    color: var(--color-surface);
+    padding: 0.05rem 0.45rem;
+}
+
+.search-hit-title {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: 1.3rem;
+    line-height: 1.1;
+}
+
+.search-hit-text {
+    line-height: 1.45;
+}
+
+.search-hit mark {
+    background: none;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.search-empty {
+    margin: 0;
+    padding: 0.3rem 0.4rem;
+}
+
+/* Wider screens: the field sits in the bar between the brand and the tag. */
+@media (min-width: 700px) {
+    .search {
+        order: 0;
+        flex: 0 1 24rem;
+        margin-left: auto;
+    }
+}
 @media (max-width: 520px) {
     .picker-arrow {
         display: none;
@@ -489,8 +766,12 @@ body.deck-page main {
         margin-bottom: 1rem;
     }
 
+    /* A long slide scrolls inside the stage; "safe" keeps its top reachable. */
     .deck-stage {
         padding: 0.9rem 0;
+        align-items: safe center;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .deck-footer {
@@ -568,11 +849,153 @@ body.deck-page main {
     font-size: 1.3rem;
 }
 
+/* ------------------------------------------------------------------
+   Reading mode: the whole presentation as one long page with contents.
+   Same slide styles as the deck, one slide under the other.
+   ------------------------------------------------------------------ */
+
+body.read-page {
+    background: var(--color-bg);
+    background-image: radial-gradient(circle at 20% 10%, rgb(226 70 42 / 8%), transparent 45%);
+}
+
+body.read-page main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.reading {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* The top bar stays in view while scrolling. */
+.reading-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--color-bg);
+    padding-top: 0.75rem;
+}
+
+/* Phone: the search field has its own row in the bar, so the bar is taller. */
+html:has(body.read-page) {
+    scroll-padding-top: 6.75rem;
+}
+
+@media (min-width: 700px) {
+    html:has(body.read-page) {
+        scroll-padding-top: 4.5rem;
+    }
+}
+
+.reading-title {
+    font-weight: 700;
+    font-size: clamp(2.8rem, 9vw, 7.5rem);
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    margin: clamp(2rem, 6vw, 4rem) 0 clamp(1.5rem, 4vw, 3rem);
+}
+
+/* Contents: a sheet with a black frame and a hard shadow, numbered links. */
+.reading-toc {
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    padding: clamp(1rem, 3vw, 2rem);
+    margin-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.reading-toc-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--color-text);
+}
+
+.reading-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: toc;
+    columns: 2 18rem;
+    column-gap: 2.5rem;
+}
+
+.reading-toc li {
+    counter-increment: toc;
+    break-inside: avoid;
+    border-bottom: 1px solid rgb(20 18 16 / 15%);
+}
+
+.reading-toc a {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.45rem 0;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: color var(--transition);
+}
+
+.reading-toc a::before {
+    content: counter(toc);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-primary);
+    min-width: 1.6rem;
+}
+
+.reading-toc a:hover,
+.reading-toc a:focus-visible {
+    color: var(--color-primary);
+}
+
+/* One slide: a thick black line on top, the headline, the slide text. */
+.reading-slide {
+    border-top: 3px solid var(--color-text);
+    padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(3rem, 8vw, 5rem);
+}
+
+.reading-slide-title {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+}
+
+.reading-slide-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+}
+
+.reading-slide-links a {
+    color: var(--color-text);
+    text-decoration: none;
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.reading-slide-links a:hover,
+.reading-slide-links a:focus-visible {
+    color: var(--color-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .deck-button,
     .deck-progress span,
     .picker-link,
-    .picker-arrow {
+    .picker-arrow,
+    .picker-qr,
+    .search-row,
+    .search-button,
+    .search-hit {
         transition: none;
     }
 }
@@ -1225,11 +1648,18 @@ body.deck-page main {
     font-size: clamp(1.2rem, 2.4vw, 2rem);
     line-height: 1.1;
     text-decoration: none;
-    white-space: nowrap;
+    /* On a phone a long address wraps instead of running off the screen. */
+    overflow-wrap: anywhere;
     max-width: 100%;
     transition:
         transform var(--transition),
         box-shadow var(--transition);
+}
+
+@media (min-width: 600px) {
+    .slide-link {
+        white-space: nowrap;
+    }
 }
 
 .slide-link::after {
@@ -1489,6 +1919,67 @@ body.deck-page main {
     background: transparent;
     border-style: dashed;
     box-shadow: none;
+}
+
+/* A card that picks a path lifts on hover, like the other buttons. */
+.slide-choice:has(.slide-pick) {
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.slide-choice:has(.slide-pick):hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 0 var(--color-text);
+}
+
+/* The button that picks the path ("Избирам Python"). */
+.slide-choice > .slide-pick-row {
+    grid-column: 1 / -1;
+    margin: clamp(0.9rem, 2vw, 1.4rem) 0 0;
+}
+
+.slide-pick {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border: 3px solid var(--color-text);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.slide-pick:hover,
+.slide-pick:focus-visible {
+    background: var(--color-text);
+    color: var(--color-surface);
+}
+
+/* The chosen path: red button with a tick and a red shadow on the card. */
+.deck[data-track="python"] .slide-choice:has([data-track-pick="python"]),
+.deck[data-track="node"] .slide-choice:has([data-track-pick="node"]),
+.reading[data-track="python"] .slide-choice:has([data-track-pick="python"]),
+.reading[data-track="node"] .slide-choice:has([data-track-pick="node"]) {
+    box-shadow: 9px 9px 0 0 var(--color-primary);
+}
+
+.deck[data-track="python"] [data-track-pick="python"],
+.deck[data-track="node"] [data-track-pick="node"],
+.reading[data-track="python"] [data-track-pick="python"],
+.reading[data-track="node"] [data-track-pick="node"] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.deck[data-track="python"] [data-track-pick="python"]::before,
+.deck[data-track="node"] [data-track-pick="node"]::before,
+.reading[data-track="python"] [data-track-pick="python"]::before,
+.reading[data-track="node"] [data-track-pick="node"]::before {
+    content: "✓ ";
 }
 
 /* The link to the path's template: a black strip at the bottom of the card. */

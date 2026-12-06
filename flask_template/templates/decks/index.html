@@ -5,9 +5,10 @@
 
 {% block content %}
 <div class="deck">
-    <header class="deck-header">
+    <header class="deck-header deck-header-search">
         <span class="deck-brand">Обучение 9300</span>
-        <span class="deck-tag">за всички</span>
+
+        {% with search_action=url_for('decks.index') %}{% include 'decks/_search.html' %}{% endwith %}
     </header>
 
     <div class="deck-stage">
@@ -24,6 +25,16 @@
                     </li>
                 {% endfor %}
             </ol>
+
+            <button class="picker-qr" type="button" popovertarget="qr-site">QR код на сайта</button>
+            <div class="qr" id="qr-site" popover>
+                <button class="qr-close" type="button" popovertarget="qr-site"
+                        popovertargetaction="hide" aria-label="Скрий QR кода">
+                    {# The SVG is drawn by flask_template/qr.py, not typed by a user. #}
+                    {{ site_qr|safe }}
+                    <span class="qr-url">{{ site_url }}</span>
+                </button>
+            </div>
         </article>
     </div>
 
@@ -31,4 +42,8 @@
         <div class="deck-progress" aria-hidden="true"><span></span></div>
     </footer>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
 {% endblock %}

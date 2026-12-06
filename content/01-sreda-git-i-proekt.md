@@ -506,6 +506,8 @@ save point в игра
 - Инсталираш **uv**
 - База данни: SQLite с чист SQL
 
+[Избирам Python](?track=python)
+
 [GMladen18/flask-starter](https://github.com/GMladen18/flask-starter)
 </div>
 <div class="slide-choice" markdown>
@@ -516,6 +518,8 @@ save point в игра
 - Един език навсякъде: JavaScript и в браузъра, и на сървъра
 - Инсталираш **Node.js**
 - База данни: SQLite през Prisma
+
+[Избирам Node.js](?track=node)
 
 [GMladen18/express-starter](https://github.com/GMladen18/express-starter)
 </div>

@@ -28,3 +28,49 @@ def count_for_presentation(presentation_id):
         )
         .fetchone()[0]
     )
+
+
+def get_by_slug(presentation_id, slug):
+    """Return one slide of a presentation by its short address, or None."""
+    return (
+        get_db()
+        .execute(
+            "SELECT * FROM slides WHERE presentation_id = ? AND slug = ?",
+            (presentation_id, slug),
+        )
+        .fetchone()
+    )
+
+
+def get_all_for_presentation(presentation_id):
+    """Return every slide of one presentation, of all tracks, in order."""
+    return (
+        get_db()
+        .execute(
+            "SELECT * FROM slides WHERE presentation_id = ? ORDER BY position, id",
+            (presentation_id,),
+        )
+        .fetchall()
+    )
+
+
+def get_all_on_track(track="all"):
+    """Return the slides of every presentation visible on a track, in order.
+
+    Each row also carries its presentation's slug and title, for search results.
+    """
+    return (
+        get_db()
+        .execute(
+            "SELECT slides.*,"
+            " presentations.slug AS presentation_slug,"
+            " presentations.title AS presentation_title"
+            " FROM slides"
+            " JOIN presentations ON presentations.id = slides.presentation_id"
+            " WHERE slides.track IN ('all', ?)"
+            " ORDER BY presentations.position, presentations.id,"
+            " slides.position, slides.id",
+            (track,),
+        )
+        .fetchall()
+    )

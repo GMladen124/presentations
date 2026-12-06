@@ -5,6 +5,7 @@ description = "A starter Flask project for students"
 requires-python = ">=3.11"
 dependencies = [
     "flask>=3.0",
+    "markdown>=3.11.4",
 ]
 
 [dependency-groups]

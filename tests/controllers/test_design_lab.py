@@ -14,8 +14,12 @@ def lab(app, tmp_path, monkeypatch):
     return app
 
 
-def test_index_without_designs(client):
-    response = client.get("/design-lab/")
+def test_index_without_designs(app, tmp_path, monkeypatch):
+    """An empty design lab folder (the real one may hold drafts of its own)."""
+    (tmp_path / "templates" / "design_lab").mkdir(parents=True)
+    app.jinja_loader.searchpath.insert(0, str(tmp_path / "templates"))
+    monkeypatch.setattr(app, "root_path", str(tmp_path))
+    response = app.test_client().get("/design-lab/")
     assert b"No design options yet" in response.data
 
 

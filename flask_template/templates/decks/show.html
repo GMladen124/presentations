@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ presentation['title'] }}{% endblock %}
+{% block body_class %}deck-page{% endblock %}
+
+{% block content %}
+<div class="deck" data-deck>
+    <header class="deck-header">
+        <a class="deck-brand" href="{{ url_for('decks.index') }}">Обучение 9300</a>
+        <span class="deck-tag">{{ presentation['slug'].split('-')[0] }}</span>
+    </header>
+
+    <div class="deck-stage">
+        {% for slide in slides %}
+            <article class="slide" data-slide {% if not loop.first %}hidden{% endif %}>
+                <h1 class="slide-title" data-split>{{ slide['title'] }}</h1>
+                <div class="slide-content">
+                    {{ slide['html'] | safe }}
+                </div>
+            </article>
+        {% else %}
+            <article class="slide">
+                <h1 class="slide-title">Няма слайдове</h1>
+                <p class="slide-lead">Тази презентация още не е заредена. Пусни <code>seed-db</code>.</p>
+            </article>
+        {% endfor %}
+    </div>
+
+    <footer class="deck-footer">
+        <div class="deck-progress" aria-hidden="true"><span data-progress></span></div>
+        <div class="deck-nav">
+            <button type="button" class="deck-button" data-dir="-1" aria-label="Предишен слайд">←</button>
+            <span class="deck-count"><b data-current>1</b> / <span data-total>{{ slides | length }}</span></span>
+            <button type="button" class="deck-button" data-dir="1" aria-label="Следващ слайд">→</button>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/deck.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/demo.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ide.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/copy.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/checklist.js') }}" defer></script>
+{% endblock %}

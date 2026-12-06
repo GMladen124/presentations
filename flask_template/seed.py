@@ -7,12 +7,13 @@ Add a few rows for every new feature here, using the model functions.
 import click
 from flask.cli import with_appcontext
 
-from .models import messages
+from . import content
+from .models import presentations
 
 
 def seed():
-    for name in ("World", "Ada", "Grace"):
-        messages.create(name)
+    # The presentations are read from the content/ folder, not typed here.
+    presentations.replace_all(content.read_all())
 
 
 @click.command("seed-db")

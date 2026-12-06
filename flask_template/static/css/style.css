@@ -1,17 +1,17 @@
 :root {
     /* Design tokens: the only place colours, fonts and sizes are defined.
        Everything below uses var(--name). Values come from DESIGN.md. */
-    --color-bg: #f4f6fb;
-    --color-surface: #fff;
-    --color-text: #222;
-    --color-primary: #3b6cf6;
-    --color-on-primary: #fff;
-    --color-accent: #f59e0b;
-    --font-body: system-ui, sans-serif;
-    --font-heading: var(--font-body);
-    --radius: 6px;
-    --shadow: 0 1px 3px rgb(0 0 0 / 10%);
-    --transition: 150ms ease;
+    --color-bg: #f2ece2;
+    --color-surface: #fffdf8;
+    --color-text: #141210;
+    --color-primary: #e2462a;
+    --color-on-primary: #fffdf8;
+    --color-accent: #141210;
+    --font-body: "Inter", system-ui, sans-serif;
+    --font-heading: "Oswald", "Arial Narrow", sans-serif;
+    --radius: 0px;
+    --shadow: 6px 6px 0 0 #141210;
+    --transition: 180ms ease;
 }
 
 body {
@@ -19,8 +19,58 @@ body {
     background: var(--color-bg);
     color: var(--color-text);
     margin: 0;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.75rem;
+}
+
+a {
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+}
+
+code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    background: rgb(20 18 16 / 8%);
+    padding: 0.1em 0.35em;
+    font-size: 0.92em;
+}
+
+button {
+    font: inherit;
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: transform var(--transition), background var(--transition);
+}
+
+button:hover {
+    transform: translate(-2px, -2px);
+}
+
+input {
+    flex: 1;
+    font: inherit;
+    padding: 0.5rem;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+/* Simple pages (until they get a design of their own). */
 main {
     max-width: 480px;
     margin: 4rem auto;
@@ -32,46 +82,19 @@ form {
     gap: 0.5rem;
 }
 
-input {
-    flex: 1;
-    padding: 0.5rem;
-    font-size: 1rem;
-}
-
-button {
-    padding: 0.5rem 1rem;
-    font-size: 1rem;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-}
-
-li {
-    background: var(--color-surface);
-    margin-top: 0.5rem;
-    padding: 0.75rem;
-    border-radius: var(--radius);
-    list-style: none;
-}
-
 ul {
     padding: 0;
 }
 
-h1,
-h2,
-h3 {
-    font-family: var(--font-heading);
+li {
+    list-style: none;
 }
 
 /* A short message after an action, e.g. "Please type a name." */
 .flash {
     padding: 0.75rem;
-    border-left: 4px solid var(--color-accent);
+    border-left: 4px solid var(--color-primary);
     background: var(--color-surface);
-    border-radius: var(--radius);
     box-shadow: var(--shadow);
 }
 
@@ -85,10 +108,480 @@ h3 {
     white-space: nowrap;
 }
 
+/* ------------------------------------------------------------------
+   The presentation: a full-screen deck of slides.
+   One page, one slide visible at a time; arrows and keys change slides.
+   ------------------------------------------------------------------ */
+
+body.deck-page {
+    background: var(--color-bg);
+    background-image: radial-gradient(circle at 20% 10%, rgb(226 70 42 / 8%), transparent 45%);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+body.deck-page main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.deck {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    /* The hackathon logo sits faintly behind the slide, outside the stage,
+       so it never adds a scrollbar. */
+    background-image: url("../img/hack9300-logo.svg");
+    background-repeat: no-repeat;
+    background-position: right clamp(1rem, 4vw, 3rem) bottom clamp(4.5rem, 8vw, 7rem);
+    background-size: clamp(22rem, 46vw, 44rem) auto;
+}
+
+/* Fade the logo out so the text stays the loudest thing on the slide. */
+.deck::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to left,
+        rgb(242 236 226 / 72%) 0%,
+        rgb(242 236 226 / 86%) 55%,
+        rgb(242 236 226 / 98%) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.deck > * {
+    position: relative;
+    z-index: 1;
+}
+
+.deck-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+    border-bottom: 3px solid var(--color-text);
+    padding-bottom: 0.75rem;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+}
+
+.deck-brand {
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 0.85em;
+}
+
+.deck-tag {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: 0.2rem 0.55rem;
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deck-stage {
+    display: grid;
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 4rem) 0;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.slide {
+    max-width: 1300px;
+    width: 100%;
+}
+
+.slide[hidden] {
+    display: none;
+}
+
+.slide-title {
+    font-weight: 700;
+    font-size: clamp(2.8rem, 9vw, 7.5rem);
+    line-height: 0.85;
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+    margin: 0 0 clamp(1rem, 2.5vw, 2rem);
+}
+
+/* Headline entrance: each letter rises out of a mask, slightly turned. */
+.slide-title .word {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+}
+
+.slide-title .letter {
+    display: inline-block;
+    will-change: transform;
+}
+
+.slide-title[data-split] {
+    /* Words are boxes with plain spaces between them (js/deck.js); this keeps the
+       gap between words as wide as before. */
+    word-spacing: 0.08em;
+}
+
+/* Everything that comes from the slide text (paragraphs, lists, tables, code). */
+.slide-content {
+    max-width: none;
+    font-size: clamp(1rem, 1.7vw, 1.2rem);
+    line-height: 1.55;
+}
+
+.slide-content > :first-child {
+    margin-top: 0;
+}
+
+.slide-content > :last-child {
+    margin-bottom: 0;
+}
+
+.slide-content p {
+    margin: 0 0 1rem;
+}
+
+.slide-content strong {
+    font-weight: 600;
+}
+
+.slide-content ul,
+.slide-content ol {
+    padding: 0;
+    margin: 0 0 1.25rem;
+    max-width: 56ch;
+    display: grid;
+    gap: 0.35rem;
+}
+
+.slide-content li {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.4rem;
+    position: relative;
+    font-size: clamp(0.95rem, 1.45vw, 1.1rem);
+    line-height: 1.4;
+}
+
+.slide-content li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--color-primary);
+    transform: rotate(45deg);
+}
+
+.slide-content ol {
+    counter-reset: point;
+}
+
+.slide-content ol li {
+    counter-increment: point;
+    padding-left: 1.9rem;
+}
+
+.slide-content ol li::before {
+    content: counter(point) ".";
+    width: auto;
+    height: auto;
+    top: 0;
+    background: none;
+    transform: none;
+    font-family: var(--font-heading);
+    color: var(--color-primary);
+}
+
+.slide-content blockquote {
+    border-left: 4px solid var(--color-primary);
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    margin: 0 0 1rem;
+}
+
+.slide-content hr {
+    border: 0;
+    border-top: 1px solid rgb(20 18 16 / 20%);
+    margin: 1rem 0;
+}
+
+.slide-content pre {
+    background: var(--color-text);
+    color: var(--color-bg);
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    margin: 0 0 1rem;
+    font-size: clamp(0.85rem, 1.4vw, 1rem);
+}
+
+.slide-content pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+
+/* Tables in the slide text: black rule on top, plain rows, no borders. */
+.slide-content table {
+    width: 100%;
+    margin: 0 0 1rem;
+    border-collapse: collapse;
+    font-size: clamp(0.85rem, 1.4vw, 1rem);
+}
+
+.slide-content th {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.85em;
+    text-align: left;
+    border-bottom: 3px solid var(--color-text);
+    padding: 0.35rem 0.6rem 0.35rem 0;
+}
+
+.slide-content td {
+    border-bottom: 1px solid rgb(20 18 16 / 15%);
+    padding: 0.5rem 0.6rem 0.5rem 0;
+    vertical-align: top;
+}
+
+/* On a wide screen the summary and the list sit side by side. */
+@media (min-width: 900px) {
+    .slide-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(1.25rem, 4vw, 3.5rem);
+        align-items: start;
+    }
+
+    .slide-content > p:first-child {
+        margin: 0;
+    }
+
+    .slide-content ul,
+    .slide-content ol {
+        margin: 0;
+    }
+
+    .slide-content .slide-goal {
+        grid-column: 1 / -1;
+    }
+}
+
+.slide-lead,
+.slide-content > p:first-child {
+    font-size: clamp(1.15rem, 2vw, 1.55rem);
+    line-height: 1.3;
+    margin: 0 0 1.25rem;
+    max-width: 46ch;
+}
+
+/* The slide's goal: a red strip under the text. */
+.slide-goal {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+    max-width: 62ch;
+    margin: 0.5rem 0 0;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    padding: 0.85rem 1rem;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    line-height: 1.45;
+}
+
+.slide-goal > span:first-child {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8em;
+    border: 2px solid currentColor;
+    padding: 0 0.4rem;
+    white-space: nowrap;
+}
+
+/* Start screen: choose one of the presentations. */
+.picker {
+    padding: 0;
+    margin: clamp(2rem, 5vw, 3.25rem) 0 1.5rem;
+    display: grid;
+    gap: 0.85rem;
+    max-width: 820px;
+}
+
+.picker-card {
+    margin: 0;
+    padding: 0;
+}
+
+.picker-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: clamp(0.9rem, 2.5vw, 1.75rem);
+    text-decoration: none;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-text);
+    padding: clamp(1.1rem, 2.6vw, 1.6rem) clamp(1rem, 2.4vw, 1.6rem);
+    box-shadow: 4px 4px 0 0 var(--color-text);
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.picker-link:hover,
+.picker-link:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 0 var(--color-primary);
+    background: var(--color-surface);
+}
+
+.picker-title {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-size: clamp(1.1rem, 2.6vw, 1.65rem);
+    line-height: 1.1;
+}
+
+.picker-arrow {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    transition: transform var(--transition);
+}
+
+.picker-link:hover .picker-arrow {
+    transform: translateX(5px);
+}
+
+@media (max-width: 520px) {
+    .picker-arrow {
+        display: none;
+    }
+}
+
+/* Phone: the header, the slide and the footer stay on one screen. */
+@media (max-width: 899px) {
+    .deck {
+        padding: 0.85rem;
+        background-size: 24rem auto;
+        background-position: right -3rem bottom 3.5rem;
+    }
+
+    .slide-title {
+        font-size: clamp(2.4rem, 11vw, 4rem);
+        margin-bottom: 1rem;
+    }
+
+    .deck-stage {
+        padding: 0.9rem 0;
+    }
+
+    .deck-footer {
+        padding-top: 0.5rem;
+    }
+
+    .deck-nav {
+        gap: 0.5rem;
+    }
+
+    .deck-button {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+
+    .slide-content {
+        font-size: 0.95rem;
+    }
+
+    .slide-content .slide-goal {
+        padding: 0.6rem 0.75rem;
+    }
+}
+
+/* Bottom bar: progress line, prev/next buttons, slide counter. */
+.deck-footer {
+    border-top: 3px solid var(--color-text);
+    padding-top: 0.75rem;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.deck-progress {
+    height: 4px;
+    background: rgb(20 18 16 / 12%);
+    overflow: hidden;
+}
+
+.deck-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--color-primary);
+    transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deck-nav {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.deck-button {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    font-size: 1.3rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    border: 0;
+}
+
+.deck-button:hover {
+    background: var(--color-primary);
+}
+
+.deck-count {
+    font-family: var(--font-heading);
+    letter-spacing: 0.08em;
+    font-size: 0.9rem;
+}
+
+.deck-count b {
+    font-size: 1.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .deck-button,
+    .deck-progress span,
+    .picker-link,
+    .picker-arrow {
+        transition: none;
+    }
+}
+
 /* Design lab (/design-lab): compare design options side by side. A team tool, not part of the app's look. */
 .design-lab main {
     max-width: none;
     margin: 2rem auto;
+    padding: 0 1rem;
 }
 
 .lab-toolbar {
@@ -120,8 +613,7 @@ h3 {
 .lab-frame {
     height: 75vh;
     overflow: hidden;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    border: 2px solid var(--color-text);
     background: var(--color-surface);
     margin-bottom: 0.5rem;
 }
@@ -136,4 +628,4449 @@ h3 {
     height: 100%;
     border: 0;
     transform-origin: top left;
+}
+
+/* Demos: a small screen that plays what the student should do and see,
+   with the same steps written underneath. Built by content.py from ```demo blocks. */
+.slide-content kbd {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em;
+    line-height: 1.3;
+    padding: 0 0.35em;
+    background: var(--color-surface);
+    border: 2px solid var(--color-text);
+    box-shadow: 0 2px 0 var(--color-text);
+}
+
+.demo-row {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 0.5rem 0.6rem 0;
+    margin: 0 0 1.25rem;
+}
+
+.demo {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+}
+
+.demo-title {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+    padding: 0.4rem 0.9rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+.demo-screen {
+    position: relative;
+    height: clamp(12rem, 38vh, 28rem);
+    overflow: hidden;
+    border-bottom: 3px solid var(--color-text);
+    background-color: var(--color-bg);
+    background-image: radial-gradient(
+        color-mix(in srgb, var(--color-text) 18%, transparent) 1px,
+        transparent 1.5px
+    );
+    background-size: 14px 14px;
+}
+
+.demo-window {
+    position: absolute;
+    inset: 9% 5% 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-text);
+    color: var(--color-bg);
+    border: 3px solid var(--color-text);
+    border-bottom: 0;
+    transform-origin: 50% 70%;
+}
+
+.demo-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.65rem;
+    background: color-mix(in srgb, var(--color-bg) 18%, var(--color-text));
+    font-size: clamp(0.8rem, 1.1vw, 1rem);
+    letter-spacing: 0.04em;
+}
+
+.demo-window-bar i {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+}
+
+.demo-window-bar i:first-child {
+    background: var(--color-primary);
+}
+
+.demo-window-bar span {
+    margin-left: 0.4rem;
+}
+
+.demo-window-body {
+    padding: 0.7rem 0.9rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+    line-height: 1.5;
+    position: relative; /* offsetTop of the lines is measured from here */
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    scroll-behavior: smooth;
+}
+
+.demo-window-body p {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.demo-prompt {
+    color: var(--color-primary);
+}
+
+.demo-out {
+    color: color-mix(in srgb, var(--color-bg) 75%, transparent);
+}
+
+.demo-caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: text-bottom;
+    background: var(--color-bg);
+    animation: demo-blink 1s steps(1) infinite;
+}
+
+@keyframes demo-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* The search bar and the keys only make sense while the demo plays. */
+.demo-search,
+.demo-keys {
+    display: none;
+}
+
+.demo.is-live .demo-search {
+    display: flex;
+}
+
+.demo.is-live .demo-keys {
+    display: flex;
+}
+
+.demo-search {
+    position: absolute;
+    top: 20%;
+    left: 12%;
+    right: 12%;
+    z-index: 1;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+    min-height: 1.5em;
+}
+
+.demo-search-icon {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+    position: relative;
+}
+
+.demo-search-icon::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 0.45em;
+    background: var(--color-text);
+    right: -0.25em;
+    bottom: -0.4em;
+    transform: rotate(-45deg);
+}
+
+.demo-keys {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+    background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+}
+
+.demo-keys kbd {
+    font-family: var(--font-heading);
+    font-size: 1em;
+    text-transform: uppercase;
+    padding: 0.3em 0.75em;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: 0 6px 0 var(--color-text);
+    transition:
+        transform 120ms ease,
+        box-shadow 120ms ease,
+        background-color 120ms ease;
+}
+
+.demo-keys kbd.is-down {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 var(--color-text);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* The written steps under the screen; the step that plays lights up. */
+.slide-content .demo-steps {
+    margin: 0;
+    padding: 0.7rem 0.9rem 0.8rem;
+    max-width: none;
+    gap: 0.25rem;
+}
+
+.slide-content .demo-steps li {
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    transition:
+        opacity var(--transition),
+        color var(--transition);
+}
+
+.demo.is-live .demo-steps li {
+    opacity: 0.45;
+}
+
+.demo.is-live .demo-steps li.is-done {
+    opacity: 0.8;
+}
+
+.demo.is-live .demo-steps li.is-active {
+    opacity: 1;
+    font-weight: 600;
+}
+
+.demo-note {
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+
+.demo-note::before {
+    content: "— ";
+}
+
+@media (min-width: 900px) {
+    .demo-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: clamp(1rem, 2vw, 1.75rem);
+        overflow: visible;
+        padding: 0 6px 6px 0;
+    }
+
+    /* On a slide with demos the demos are the main thing: a smaller headline
+       leaves them more room, so they read from the back of the room. */
+    .slide:has(.demo-row) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+
+    .slide-content > p:first-child:has(+ .demo-row) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    .slide-content .demo-row {
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo-caret {
+        animation: none;
+    }
+}
+
+/* The VS Code picture: a small editor window with numbered parts and the
+   same numbers in a list beside it. Built by ide.py from ```ide blocks;
+   js/ide.js lights the parts up one after another. */
+.ide {
+    grid-column: 1 / -1;
+    margin: 0 0 1.25rem;
+    display: grid;
+    gap: 1rem;
+}
+
+.ide-window {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: clamp(15rem, 44vh, 30rem);
+    background: var(--color-text);
+    color: var(--color-bg);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.75rem, 1.25vw, 1.1rem);
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+.ide-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    background: color-mix(in srgb, var(--color-bg) 18%, var(--color-text));
+}
+
+.ide-bar i {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+}
+
+.ide-bar i:first-child {
+    background: var(--color-primary);
+}
+
+.ide-palette {
+    margin: 0 auto;
+    padding: 0.05rem 1.5rem;
+    background: color-mix(in srgb, var(--color-bg) 10%, var(--color-text));
+    color: color-mix(in srgb, var(--color-bg) 80%, transparent);
+}
+
+.ide-main {
+    display: grid;
+    grid-template-columns: 2.4em minmax(6em, 0.32fr) 1fr;
+    min-height: 0;
+}
+
+.ide-activity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9em;
+    padding-top: 0.8em;
+    background: color-mix(in srgb, var(--color-bg) 8%, var(--color-text));
+}
+
+.ide-icon {
+    width: 1.2em;
+    height: 1.2em;
+    border: 2px solid color-mix(in srgb, var(--color-bg) 55%, transparent);
+}
+
+.ide-icon-files {
+    border-color: var(--color-bg);
+}
+
+.ide-icon-search {
+    border-radius: 50%;
+}
+
+/* Extensions: four little squares, one of them lifted. */
+.ide-icon-extensions {
+    border: 0;
+    background:
+        linear-gradient(var(--color-bg), var(--color-bg)) 0 100% / 45% 45% no-repeat,
+        linear-gradient(var(--color-bg), var(--color-bg)) 100% 100% / 45% 45% no-repeat,
+        linear-gradient(var(--color-bg), var(--color-bg)) 0 0 / 45% 45% no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) 110% -10% / 45% 45%
+            no-repeat;
+}
+
+.ide-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    padding: 0.6em 0.7em;
+    background: color-mix(in srgb, var(--color-bg) 5%, var(--color-text));
+    border-right: 1px solid color-mix(in srgb, var(--color-bg) 15%, transparent);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ide-explorer b {
+    font-size: 0.8em;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3em;
+    color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+}
+
+.ide-folder::before {
+    content: "▸ ";
+}
+
+.ide-file {
+    padding-left: 1em;
+}
+
+.ide-file.is-open {
+    background: color-mix(in srgb, var(--color-bg) 14%, transparent);
+}
+
+.ide-editor {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ide-tab {
+    align-self: flex-start;
+    padding: 0.2em 1em;
+    background: var(--color-text);
+    border-top: 2px solid var(--color-primary);
+}
+
+.ide-code {
+    flex: 1;
+    padding: 0.5em 0.9em;
+    background: color-mix(in srgb, var(--color-bg) 3%, var(--color-text));
+    overflow: hidden;
+}
+
+.ide-code p {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Syntax colours: keywords in the accent, names bold, strings faded. */
+.ide-code em {
+    font-style: normal;
+    color: var(--color-primary);
+}
+
+.ide-code b {
+    color: var(--color-surface);
+}
+
+.ide-code s {
+    text-decoration: none;
+    color: color-mix(in srgb, var(--color-bg) 65%, var(--color-primary));
+}
+
+.ide-code u {
+    text-decoration: none;
+    color: color-mix(in srgb, var(--color-bg) 55%, transparent);
+}
+
+.ide-error-line {
+    padding-left: 4ch;
+}
+
+.ide-squiggle {
+    text-decoration: underline wavy var(--color-primary);
+    text-underline-offset: 0.25em;
+}
+
+.ide-panel {
+    padding: 0.4em 0.9em 0.6em;
+    border-top: 1px solid color-mix(in srgb, var(--color-bg) 20%, transparent);
+}
+
+.ide-panel b {
+    font-size: 0.8em;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.ide-panel p {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* The numbered parts: a badge in the corner; the part that is explained
+   gets a thick accent frame. */
+.ide-window [data-area] {
+    position: relative;
+    outline: 3px solid transparent;
+    outline-offset: -3px;
+    transition: outline-color var(--transition);
+}
+
+.ide-window [data-area].is-active {
+    outline-color: var(--color-primary);
+}
+
+.ide-badge {
+    position: absolute;
+    top: 0.2em;
+    right: 0.2em;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1em;
+    line-height: 1;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    transition:
+        transform var(--transition),
+        background-color var(--transition);
+}
+
+.ide-icon-extensions .ide-badge {
+    top: auto;
+    right: auto;
+    left: 1.6em;
+    bottom: -0.3em;
+}
+
+.ide-error-line .ide-badge {
+    position: static;
+    display: inline-grid;
+    margin-left: 0.8em;
+    vertical-align: middle;
+}
+
+.ide-window [data-area].is-active > .ide-badge {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    transform: scale(1.25);
+}
+
+/* The list: same numbers as the badges. */
+.slide-content .ide-spots {
+    margin: 0;
+    max-width: none;
+    gap: 0.5rem;
+}
+
+.slide-content .ide-spots li {
+    cursor: default;
+    transition: opacity var(--transition);
+}
+
+.ide.is-live .ide-spots li {
+    opacity: 0.5;
+}
+
+.ide.is-live .ide-spots li.is-active {
+    opacity: 1;
+}
+
+.ide-spots b {
+    font-weight: 600;
+}
+
+@media (min-width: 900px) {
+    .ide {
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(1.25rem, 3vw, 2.5rem);
+        margin: 0;
+    }
+
+    .slide:has(.ide) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+
+    .slide-content > p:first-child:has(+ .ide) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+/* A link with a picture in the slide text ("[![](logo) site](url)") becomes
+   a big button to the website, like the cards on the home screen. */
+.slide-content .slide-link-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    margin: 0 0 1.25rem;
+}
+
+.slide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2vw, 1.4rem);
+    padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1rem, 2.4vw, 1.8rem);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2.4vw, 2rem);
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    max-width: 100%;
+    transition:
+        transform var(--transition),
+        box-shadow var(--transition);
+}
+
+.slide-link::after {
+    content: "→";
+    color: var(--color-primary);
+}
+
+.slide-link:hover,
+.slide-link:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 0 var(--color-primary);
+}
+
+.slide-link img {
+    flex: none;
+    width: clamp(3rem, 6vw, 5rem);
+    height: auto;
+}
+
+/* A column of options in the slide text (`<div class="slide-options" markdown>`). */
+.slide-options > :first-child {
+    margin-top: 0;
+}
+
+.slide-options > :last-child {
+    margin-bottom: 0;
+}
+
+.slide-options p {
+    margin: 0 0 0.35rem;
+}
+
+.slide-options pre {
+    margin-bottom: 1rem;
+    font-size: clamp(1.05rem, 2vw, 1.6rem);
+    /* The whole command stays visible: a very long one wraps instead of hiding. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* The "Копирай" button in the corner of every code block. */
+.slide-content pre[data-copy] {
+    position: relative;
+    padding-right: 7.5rem;
+}
+
+.copy-button {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    /* "translate", not "transform": the hover lift of every button adds to it */
+    translate: 0 -50%;
+    font-family: var(--font-body);
+    font-size: max(0.85rem, 0.6em);
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-surface);
+    cursor: pointer;
+    transition:
+        background-color var(--transition),
+        color var(--transition);
+}
+
+.copy-button:hover,
+.copy-button:focus-visible,
+.copy-button.is-done {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+@media (min-width: 900px) {
+    .slide-content > p:first-child:has(+ .slide-link-row) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    .slide-content .slide-link-row {
+        margin: 0;
+    }
+
+    /* Buttons on the left take only the room they need; the commands get the rest. */
+    .slide-content:has(> .slide-link-row + .slide-options) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+
+/* A website button followed by commands: two ways to do the same thing.
+   A black line with a red "ИЛИ" between them says "do one of them, not both". */
+.slide-link-row + .slide-options {
+    position: relative;
+    margin-top: 2.25rem;
+    padding-top: 2.25rem;
+    border-top: 3px solid var(--color-text);
+}
+
+.slide-link-row + .slide-options::before {
+    content: "или";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0.15rem 0.8rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2vw, 1.6rem);
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+@media (min-width: 900px) {
+    .slide-link-row + .slide-options {
+        align-self: stretch;
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+        padding-left: clamp(1.5rem, 3vw, 2.75rem);
+        border-left: 3px solid var(--color-text);
+    }
+
+    .slide-link-row + .slide-options::before {
+        top: 50%;
+        left: 0;
+    }
+}
+
+/* Numbered steps in order (`<div class="slide-steps" markdown>` with one
+   `<div class="slide-step" markdown>` per step, each starting with a `### heading`).
+   The steps stand one under the other; each heading gets a big red number,
+   and every step after the first sits in a black frame: first this, then that. */
+.slide-steps {
+    counter-reset: step;
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-step {
+    counter-increment: step;
+    min-width: 0;
+}
+
+.slide-step + .slide-step {
+    padding: clamp(1rem, 2.2vw, 1.75rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+}
+
+.slide-step > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-step > h3::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.6em;
+    height: 1.6em;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-step .slide-link-row {
+    margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+    .slide-steps {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-steps) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    /* A step with a button ИЛИ commands puts the two side by side; the
+       commands column is as wide as the longest command, so each stays on one line. */
+    .slide-step:has(> .slide-link-row + .slide-options) {
+        display: grid;
+        grid-template-columns: auto minmax(min-content, 1fr);
+        column-gap: clamp(2.5rem, 5vw, 4.5rem);
+        align-items: center;
+    }
+
+    .slide-step:has(> .slide-link-row + .slide-options) > h3 {
+        grid-column: 1 / -1;
+    }
+
+    .slide-step .slide-options pre {
+        white-space: pre;
+        overflow-wrap: normal;
+    }
+}
+
+/* Two paths side by side (`<div class="slide-choices" markdown>` with one
+   `<div class="slide-choice" markdown>` per path): logo, name, three facts. */
+.slide-choices {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: clamp(0.8rem, 2vw, 1.4rem);
+    padding: clamp(1rem, 2.4vw, 1.8rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+}
+
+.slide-choice > p:first-child {
+    margin: 0;
+}
+
+.slide-choice img {
+    display: block;
+    width: clamp(3rem, 6vw, 5rem);
+    height: auto;
+}
+
+.slide-choice h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+    line-height: 0.9;
+}
+
+.slide-content .slide-choice ul {
+    grid-column: 1 / -1;
+    margin: clamp(0.9rem, 2vw, 1.4rem) 0 0;
+    padding-top: clamp(0.9rem, 2vw, 1.4rem);
+    border-top: 3px solid var(--color-text);
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+/* An optional choice ("по желание"): paper instead of a card, dashed frame, no shadow. */
+.slide-choice-extra {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+}
+
+/* The link to the path's template: a black strip at the bottom of the card. */
+.slide-choice > p:last-child {
+    grid-column: 1 / -1;
+    margin: clamp(0.9rem, 2vw, 1.4rem) 0 0;
+}
+
+.slide-choice > p:last-child a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--color-text);
+    color: var(--color-surface);
+    font-weight: 600;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color var(--transition);
+}
+
+.slide-choice > p:last-child a::after {
+    content: "→";
+    color: var(--color-primary);
+    transition: transform var(--transition);
+}
+
+.slide-choice > p:last-child a:hover,
+.slide-choice > p:last-child a:focus-visible {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-choice > p:last-child a:hover::after,
+.slide-choice > p:last-child a:focus-visible::after {
+    color: var(--color-on-primary);
+    transform: translateX(4px);
+}
+
+@media (min-width: 900px) {
+    .slide-choices {
+        grid-column: 1 / -1;
+        /* As many equal columns as there are choices. */
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-choices) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+/* A path from place to place (`<div class="slide-flow" markdown>`): boxes
+   (`.slide-flow-place`: picture, ### name, one line) joined by arrows
+   (`.slide-flow-arrow`: **what happens**, who does it). One under the other on a
+   phone, in one row on a wide screen. The parts come in one after another each
+   time the slide is shown (a hidden slide restarts its CSS animations). */
+.slide-flow {
+    display: grid;
+    justify-items: center;
+    margin: 0 0 1.25rem;
+}
+
+.slide-flow-place {
+    box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 22rem;
+    padding: clamp(1rem, 2.4vw, 1.8rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+/* The template: nobody writes in it, so it stays on the paper, dashed and flat. */
+.slide-flow-locked {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+}
+
+.slide-flow-place p {
+    margin: 0;
+}
+
+.slide-flow-place img {
+    display: block;
+    width: clamp(2.6rem, 5vw, 4.2rem);
+    height: auto;
+    margin-bottom: 0.6rem;
+}
+
+.slide-flow-place h3 {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    line-height: 0.95;
+}
+
+.slide-flow-place p:last-child {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+/* The arrow: a black line with a red head; the action's name in a red label. */
+.slide-flow-arrow {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 1.4rem 0 2rem;
+    text-align: center;
+}
+
+.slide-flow-arrow::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0.9rem;
+    left: 50%;
+    width: 4px;
+    margin-left: -2px;
+    background: var(--color-text);
+    z-index: -1;
+}
+
+.slide-flow-arrow::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    border: 0.75rem solid transparent;
+    border-top: 0.9rem solid var(--color-primary);
+    border-bottom: 0;
+    transform: translateX(-50%);
+}
+
+.slide-flow-arrow p {
+    margin: 0;
+    padding: 0 0.5rem;
+    background: var(--color-bg);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+}
+
+.slide-flow-arrow p:first-child {
+    padding: 0.2rem 0.8rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+.slide-flow-arrow strong {
+    font-weight: inherit;
+}
+
+@media (min-width: 900px) {
+    .slide-flow {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        margin: 0;
+    }
+
+    .slide-flow-place {
+        max-width: none;
+        align-self: stretch;
+        align-content: center;
+    }
+
+    .slide-flow-arrow {
+        padding: 0 2.2rem;
+        min-width: 11rem;
+    }
+
+    .slide-flow-arrow::before {
+        top: 50%;
+        bottom: auto;
+        left: 0;
+        right: 0.9rem;
+        width: auto;
+        height: 4px;
+        margin: -2px 0 0;
+    }
+
+    .slide-flow-arrow::after {
+        top: 50%;
+        bottom: auto;
+        left: auto;
+        right: 0;
+        border: 0.75rem solid transparent;
+        border-left: 0.9rem solid var(--color-primary);
+        border-right: 0;
+        transform: translateY(-50%);
+    }
+
+    .slide-content > p:first-child:has(+ .slide-flow) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+@keyframes flow-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+.slide-flow > * {
+    animation: flow-in 450ms ease-out both;
+}
+
+.slide-flow > :nth-child(2) {
+    animation-delay: 500ms;
+}
+
+.slide-flow > :nth-child(3) {
+    animation-delay: 900ms;
+}
+
+.slide-flow > :nth-child(4) {
+    animation-delay: 1400ms;
+}
+
+.slide-flow > :nth-child(5) {
+    animation-delay: 1800ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-flow > * {
+        animation: none;
+    }
+}
+
+/* Steps with real screenshots (`<div class="slide-shots" markdown>` with one
+   `<div class="slide-shot" markdown>` per step: ### heading, one line, the picture).
+   Side by side on a wide screen, one under the other on a phone. The heading gets
+   a red number, as in `.slide-steps`; the screenshot sits in a black frame with the
+   hard shadow, so it reads as "the real screen". */
+.slide-shots {
+    counter-reset: shot;
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-shot {
+    counter-increment: shot;
+    min-width: 0;
+}
+
+.slide-shot > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.8rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-shot > h3::before {
+    content: counter(shot);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.6em;
+    height: 1.6em;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-shot p {
+    max-width: 48ch;
+    margin: 0 0 1rem;
+}
+
+.slide-content .slide-shot ul {
+    margin: 0 0 1rem;
+}
+
+.slide-shot p:has(> img) {
+    max-width: none;
+    margin: 0;
+}
+
+.slide-shot img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 46vh;
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    background: var(--color-surface);
+}
+
+.slide-shot pre {
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+@media (min-width: 900px) {
+    .slide-shots {
+        grid-column: 1 / -1;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-shots) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    /* As with demos, the screenshots are the main thing: a smaller headline
+       leaves them the height, so the slide is not shrunk to fit. */
+    .slide:has(.slide-shots) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+
+    .slide-shot img {
+        max-height: 40vh;
+    }
+}
+
+/* The gate into main (`<div class="slide-gate" markdown>`): the conditions
+   (`.slide-gate-rule`: ### name, one line) joined by "+", then an arrow into
+   the black `.slide-gate-main` box. In one row on a wide screen, one under the
+   other on a phone. The parts come in one after the other, like `.slide-flow`. */
+.slide-gate {
+    --gate-gap: clamp(2rem, 3.5vw, 3rem);
+    display: grid;
+    gap: var(--gate-gap);
+    margin: 0 0 1.25rem;
+}
+
+.slide-gate > div {
+    position: relative;
+    min-width: 0;
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    border: 3px solid var(--color-text);
+    animation: flow-in 450ms ease-out both;
+}
+
+.slide-gate-rule {
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.slide-gate-main {
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-gate h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-gate-rule h3::before {
+    content: "✓";
+    color: var(--color-primary);
+}
+
+.slide-gate-main h3 {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-transform: none;
+}
+
+.slide-gate p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+/* "+" between the conditions and "→" before main, centred in the gap. */
+.slide-gate > div + div::before {
+    content: "+";
+    position: absolute;
+    left: 50%;
+    top: calc(var(--gate-gap) / -2);
+    transform: translate(-50%, -50%);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-text);
+}
+
+.slide-gate > .slide-gate-main::before {
+    content: "↓";
+    color: var(--color-primary);
+}
+
+.slide-gate > :nth-child(2) {
+    animation-delay: 350ms;
+}
+
+.slide-gate > :nth-child(3) {
+    animation-delay: 700ms;
+}
+
+.slide-gate > :nth-child(4) {
+    animation-delay: 1100ms;
+}
+
+@media (min-width: 900px) {
+    .slide-gate {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
+        margin: 0;
+    }
+
+    .slide-gate > div + div::before {
+        left: calc(var(--gate-gap) / -2);
+        top: 50%;
+    }
+
+    .slide-gate > .slide-gate-main::before {
+        content: "→";
+    }
+
+    .slide:has(.slide-gate) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-gate > div {
+        animation: none;
+    }
+}
+
+/* Start the app (`<div class="slide-run" markdown>`): the numbered commands
+   (`.slide-options`) and next to them what you get (`.slide-run-result`: the
+   button to the local site and a short list). One under the other on a phone. */
+.slide-run {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-run .slide-options p {
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.slide-run-result ul {
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.slide-run-result .slide-link-row {
+    margin-bottom: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+@media (min-width: 900px) {
+    .slide-run {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        align-items: start;
+        margin: 0;
+    }
+}
+
+/* A secret to keep (`<div class="slide-secret" markdown>`): a black card with a
+   red shadow, like `main` on the gate: "this stays only yours". It sits next to
+   the steps in `.slide-run`. */
+.slide-secret {
+    min-width: 0;
+    padding: clamp(1rem, 2.2vw, 1.6rem);
+    border: 3px solid var(--color-text);
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-secret h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.slide-secret p,
+.slide-secret li {
+    max-width: none;
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.slide-secret ul {
+    margin: 0 0 1rem;
+}
+
+.slide-secret > :last-child {
+    margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+    .slide-content > p:first-child:has(+ .slide-run) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+/* A demo next to the commands in `.slide-run`: the demo shows the story, the
+   column holds the commands to copy. The demo takes one column, not the row. */
+.slide-run > .demo-row {
+    grid-column: auto;
+    margin: 0;
+}
+
+.slide-run > .demo-row > .demo {
+    flex-basis: 100%;
+}
+
+@media (min-width: 900px) {
+    .slide-run:has(> .demo-row) {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .slide-run > .demo-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .slide:has(.slide-run > .demo-row) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+/* Questions a program asks (`<div class="slide-menus" markdown>` with one
+   `<div class="slide-menu" markdown>` per screen: ### name, the question, a list of
+   answers with the one to pick in **bold**, one line what to do). The question and
+   the answers look like a small dark terminal; the pick gets the red "❯".
+   `.slide-menu-alert` is the screen where Enter is wrong: the *italic* answer is
+   picked at first and the pointer then jumps to the bold one. Side by side on a
+   wide screen, one under the other on a phone; they come in one after the other. */
+.slide-menus {
+    counter-reset: menu;
+    display: grid;
+    gap: clamp(1.25rem, 2.6vw, 2rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-menu {
+    counter-increment: menu;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    animation: flow-in 450ms ease-out both;
+}
+
+.slide-menu > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.7rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-menu > h3::before {
+    content: counter(menu);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.6em;
+    height: 1.6em;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* The question and the answers: one dark terminal box. */
+.slide-content .slide-menu > h3 + p,
+.slide-content .slide-menu > ul {
+    max-width: none;
+    margin: 0;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 3px solid var(--color-text);
+}
+
+.slide-content .slide-menu > h3 + p {
+    padding: 0.7rem 0.9rem 0.3rem;
+    border-bottom: 0;
+    font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+    line-height: 1.35;
+    font-weight: 600;
+}
+
+.slide-content .slide-menu > ul {
+    flex: 1;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 0.3rem 0.9rem 0.8rem;
+    border-top: 0;
+    box-shadow: var(--shadow);
+}
+
+.slide-content .slide-menu li {
+    padding-left: 1.4em;
+    font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+    color: color-mix(in srgb, var(--color-bg) 65%, transparent);
+}
+
+.slide-content .slide-menu li::before {
+    content: "❯";
+    top: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    transform: none;
+    color: var(--color-primary);
+    visibility: hidden;
+}
+
+.slide-content .slide-menu li:has(strong)::before {
+    visibility: visible;
+}
+
+.slide-content .slide-menu li:has(strong) {
+    color: var(--color-bg);
+}
+
+.slide-menu li strong,
+.slide-menu li em {
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* What to do: on the paper, under the box. */
+.slide-content .slide-menu > ul + p {
+    max-width: none;
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+}
+
+/* The trap: Enter would keep the default. Red shadow and a red answer line. */
+.slide-content .slide-menu-alert > ul {
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-content .slide-menu-alert > ul + p {
+    padding: 0.5rem 0.75rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+}
+
+/* The pointer starts on the default (italic) and moves up to the right answer. */
+@keyframes menu-default {
+    0%,
+    55% {
+        visibility: visible;
+        color: var(--color-bg);
+    }
+    56%,
+    100% {
+        visibility: hidden;
+    }
+}
+
+@keyframes menu-pick {
+    0%,
+    55% {
+        visibility: hidden;
+    }
+    56%,
+    100% {
+        visibility: visible;
+    }
+}
+
+@keyframes menu-pick-text {
+    0%,
+    55% {
+        color: color-mix(in srgb, var(--color-bg) 65%, transparent);
+    }
+    56%,
+    100% {
+        color: var(--color-bg);
+    }
+}
+
+.slide-content .slide-menu-alert li:has(em)::before {
+    animation: menu-default 3.6s both;
+}
+
+.slide-content .slide-menu-alert li:has(strong)::before {
+    animation: menu-pick 3.6s both;
+}
+
+.slide-content .slide-menu-alert li:has(strong) {
+    animation: menu-pick-text 3.6s both;
+}
+
+.slide-menu:nth-child(2) {
+    animation-delay: 300ms;
+}
+
+.slide-menu:nth-child(3) {
+    animation-delay: 600ms;
+}
+
+.slide-menu:nth-child(4) {
+    animation-delay: 900ms;
+}
+
+@media (min-width: 900px) {
+    .slide-menus {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-menus) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    .slide:has(.slide-menus) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-menu,
+    .slide-content .slide-menu-alert li::before,
+    .slide-content .slide-menu-alert li:has(strong) {
+        animation: none;
+    }
+
+    .slide-content .slide-menu-alert li:has(em)::before {
+        visibility: hidden;
+    }
+}
+
+/* A conversation (`<div class="slide-chat" markdown>` with a list): the items take
+   turns, Claude asks (dark bubble on the left) and you answer (paper bubble with
+   a red frame on the right). The bubbles come in one after the other, like a chat. */
+.slide-content .slide-chat > ul {
+    max-width: none;
+    gap: clamp(0.6rem, 1.4vw, 1rem);
+    margin: 0;
+}
+
+.slide-content .slide-chat li {
+    max-width: 85%;
+    padding: 0.6rem 0.9rem;
+    border: 3px solid var(--color-text);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-chat li::before {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-bottom: 0.15rem;
+    background: none;
+    transform: none;
+    font-family: var(--font-heading);
+    font-size: 0.8em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-chat li:nth-child(odd) {
+    justify-self: start;
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+.slide-content .slide-chat li:nth-child(odd)::before {
+    content: "Claude";
+    color: var(--color-primary);
+}
+
+.slide-content .slide-chat li:nth-child(even) {
+    justify-self: end;
+    background: var(--color-surface);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow);
+}
+
+.slide-content .slide-chat li:nth-child(even)::before {
+    content: "Ти";
+    color: var(--color-primary);
+}
+
+.slide-content .slide-chat li:nth-child(2) {
+    animation-delay: 400ms;
+}
+
+.slide-content .slide-chat li:nth-child(3) {
+    animation-delay: 900ms;
+}
+
+.slide-content .slide-chat li:nth-child(4) {
+    animation-delay: 1300ms;
+}
+
+.slide-content .slide-chat li:nth-child(5) {
+    animation-delay: 1800ms;
+}
+
+.slide-content .slide-chat li:nth-child(6) {
+    animation-delay: 2200ms;
+}
+
+/* A single question screen next to other content needs no number. */
+.slide-run > .slide-menu > h3::before {
+    display: none;
+}
+
+.slide-content .slide-menu > h3 + p {
+    white-space: pre-line;
+}
+
+@media (min-width: 900px) {
+    .slide:has(.slide-chat) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-chat li {
+        animation: none;
+    }
+}
+
+/* Two sides to compare (`<div class="slide-compare" markdown>` with
+   `<div class="slide-compare-yes" markdown>` and `<div class="slide-compare-no" markdown>`,
+   each: ### heading, a list). "Yes" is a paper card with red ✓, "no" a black card
+   with red ✕. Side by side on a wide screen, one under the other on a phone. */
+.slide-compare {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-compare > div {
+    min-width: 0;
+    padding: clamp(1rem, 2.4vw, 1.8rem);
+    border: 3px solid var(--color-text);
+    animation: flow-in 450ms ease-out both;
+}
+
+.slide-compare-yes {
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.slide-compare-no {
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+/* The second card comes in a little later, whichever side it is. */
+.slide-compare > :nth-child(2) {
+    animation-delay: 350ms;
+}
+
+.slide-compare h3 {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 3.4vw, 3rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-compare-no h3 {
+    color: var(--color-primary);
+}
+
+.slide-content .slide-compare ul {
+    max-width: none;
+    gap: 0.6rem;
+    margin: 0;
+}
+
+.slide-content .slide-compare li {
+    padding-left: 1.6em;
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    line-height: 1.35;
+}
+
+.slide-content .slide-compare li::before {
+    content: "✓";
+    top: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    transform: none;
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.slide-content .slide-compare-no li::before {
+    content: "✕";
+}
+
+@media (min-width: 900px) {
+    .slide-compare {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-compare) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-compare > div {
+        animation: none;
+    }
+}
+
+/* Prompt makeovers (`<div class="slide-prompts" markdown>` with one
+   `<div class="slide-prompt" markdown>` per rule: ### rule, then a list of two items,
+   the vague prompt and the clear one). The vague one is a dashed bubble on the paper,
+   a red arrow points down to the clear one (red frame, hard shadow), which comes in
+   a moment later. Side by side on a wide screen, one under the other on a phone. */
+.slide-prompts {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-prompt {
+    min-width: 0;
+}
+
+.slide-prompt h3 {
+    margin: 0 0 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 3px solid var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+    line-height: 1;
+    text-transform: uppercase;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-prompt ul {
+    max-width: none;
+    gap: clamp(2.2rem, 4vw, 3rem);
+    margin: 0;
+}
+
+.slide-content .slide-prompt li {
+    padding: 0.6rem 0.9rem;
+    border: 3px dashed var(--color-text);
+    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    line-height: 1.35;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-prompt li::before {
+    content: "✕ Неясно";
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-bottom: 0.15rem;
+    background: none;
+    transform: none;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: 0.75em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-prompt li:last-child {
+    border: 3px solid var(--color-primary);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+    animation-delay: 900ms;
+}
+
+.slide-content .slide-prompt li:last-child::before {
+    content: "✓ Ясно";
+    color: var(--color-primary);
+}
+
+/* The arrow from the vague prompt to the clear one. */
+.slide-content .slide-prompt li:last-child::after {
+    content: "↓";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin-bottom: 0.1rem;
+    translate: -50% 0;
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.slide-prompt:nth-child(2) h3,
+.slide-prompt:nth-child(2) li:first-child {
+    animation-delay: 150ms;
+}
+
+.slide-prompt:nth-child(3) h3,
+.slide-prompt:nth-child(3) li:first-child {
+    animation-delay: 300ms;
+}
+
+.slide-content .slide-prompt:nth-child(2) li:last-child {
+    animation-delay: 1050ms;
+}
+
+.slide-content .slide-prompt:nth-child(3) li:last-child {
+    animation-delay: 1200ms;
+}
+
+@media (min-width: 900px) {
+    .slide-prompts {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-prompts) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-prompt h3,
+    .slide-content .slide-prompt li {
+        animation: none;
+    }
+}
+
+/* Keys and commands (`<div class="slide-keys" markdown>` with a list: each item
+   starts with `key` and then says what it does). The key is a big paper key cap
+   with a hard shadow, the words sit under it. A grid of tiles that come in one
+   after the other. */
+.slide-content .slide-keys > ul {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.2vw, 1.6rem) clamp(0.9rem, 2vw, 1.5rem);
+    margin: 0;
+}
+
+.slide-content .slide-keys li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.3;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-keys li::before {
+    display: none;
+}
+
+.slide-content .slide-keys li > code:first-child {
+    padding: 0.35em 0.7em;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: 0 5px 0 0 var(--color-text);
+    color: var(--color-text);
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.slide-keys li:nth-child(2) {
+    animation-delay: 120ms;
+}
+
+.slide-keys li:nth-child(3) {
+    animation-delay: 240ms;
+}
+
+.slide-keys li:nth-child(4) {
+    animation-delay: 360ms;
+}
+
+.slide-keys li:nth-child(5) {
+    animation-delay: 480ms;
+}
+
+.slide-keys li:nth-child(6) {
+    animation-delay: 600ms;
+}
+
+/* The menu next to the keys comes in after them. */
+.slide-run > .slide-keys + .slide-menu {
+    animation-delay: 800ms;
+}
+
+@media (min-width: 900px) {
+    .slide-content .slide-keys > ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .slide:has(.slide-keys) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-keys li {
+        animation: none;
+    }
+}
+
+/* What Claude remembers (`<div class="slide-memory" markdown>`: a list of messages,
+   the last one is `/clear`, then one line on the paper). A dark Claude window: the
+   messages pile up and the red bar on top fills like a memory that gets full. Then
+   `/clear` comes, the old messages fade, the bar empties and the line appears. */
+.slide-memory {
+    min-width: 0;
+}
+
+.slide-content .slide-memory > ul {
+    position: relative;
+    max-width: none;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 1.6rem 1rem 1rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The memory bar: an empty track and a red fill. */
+.slide-content .slide-memory > ul::before,
+.slide-content .slide-memory > ul::after {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    left: 1rem;
+    right: 1rem;
+    height: 0.45rem;
+    background: color-mix(in srgb, var(--color-bg) 18%, transparent);
+}
+
+.slide-content .slide-memory > ul::after {
+    background: var(--color-primary);
+    transform-origin: left;
+    animation: memory-fill 3.4s ease-out both;
+}
+
+@keyframes memory-fill {
+    0% {
+        transform: scaleX(0);
+    }
+    55%,
+    78% {
+        transform: scaleX(0.9);
+    }
+    90%,
+    100% {
+        transform: scaleX(0);
+    }
+}
+
+.slide-content .slide-memory li {
+    padding-left: 1.4em;
+    font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+    line-height: 1.35;
+    animation:
+        flow-in 350ms ease-out both,
+        memory-wipe 400ms 2.7s ease-out both;
+}
+
+.slide-content .slide-memory li::before {
+    content: "❯";
+    top: 0;
+    width: auto;
+    height: auto;
+    background: none;
+    transform: none;
+    color: var(--color-primary);
+}
+
+@keyframes memory-wipe {
+    to {
+        opacity: 0.15;
+    }
+}
+
+.slide-content .slide-memory li:nth-child(2) {
+    animation-delay: 400ms, 2.7s;
+}
+
+.slide-content .slide-memory li:nth-child(3) {
+    animation-delay: 800ms, 2.7s;
+}
+
+.slide-content .slide-memory li:nth-child(4) {
+    animation-delay: 1200ms, 2.7s;
+}
+
+/* The `/clear` line stays, in red. */
+.slide-content .slide-memory li:last-child {
+    animation: flow-in 350ms 2.1s ease-out both;
+}
+
+.slide-content .slide-memory li:last-child code {
+    padding: 0;
+    background: none;
+    color: var(--color-primary);
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.slide-content .slide-memory > ul + p {
+    max-width: none;
+    margin: 1.1rem 0 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    animation: flow-in 400ms 3.1s ease-out both;
+}
+
+@media (min-width: 900px) {
+    .slide:has(.slide-memory) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-memory > ul::after,
+    .slide-content .slide-memory > ul + p,
+    .slide-content .slide-memory li:last-child {
+        animation: none;
+    }
+
+    .slide-content .slide-memory > ul::after {
+        transform: scaleX(0);
+    }
+
+    .slide-content .slide-memory li {
+        animation: none;
+        opacity: 0.15;
+    }
+
+    .slide-content .slide-memory li:last-child {
+        opacity: 1;
+    }
+}
+
+/* The project's recipes in the order a team uses them (`<div class="slide-skills" markdown>`
+   with one `<div class="slide-skill" markdown>` per command: ### `/command`, one line,
+   *who*). Numbered paper cards with a hard shadow and black arrows between them
+   (down on a phone, right on a wide screen). `.slide-skill-loop` is done again and
+   again: a red "↻" mark. `.slide-skills-more` is a row under it: a dashed card for
+   later (`.slide-skills-later`) and a black card for what happens by itself
+   (`.slide-skills-auto`). */
+.slide-skills {
+    counter-reset: skill;
+    display: grid;
+    gap: clamp(2.2rem, 3vw, 2.6rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-skill {
+    counter-increment: skill;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(0.9rem, 1.8vw, 1.3rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-skill:nth-child(2) {
+    animation-delay: 250ms;
+}
+
+.slide-skill:nth-child(3) {
+    animation-delay: 500ms;
+}
+
+.slide-skill:nth-child(4) {
+    animation-delay: 750ms;
+}
+
+.slide-skill > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.7rem;
+    font-size: clamp(1.25rem, 2vw, 1.7rem);
+    line-height: 1.1;
+}
+
+.slide-skill > h3::before {
+    content: counter(skill);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+}
+
+.slide-skill > h3 code {
+    padding: 0;
+    background: none;
+    font-size: 1em;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.slide-content .slide-skill > p {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+}
+
+/* Who runs it: at the bottom of the card, above a thin line. */
+.slide-content .slide-skill > p:last-child {
+    margin-top: auto;
+    padding-top: 0.7rem;
+}
+
+.slide-skill > p:last-child em {
+    display: block;
+    padding-top: 0.5rem;
+    border-top: 2px solid var(--color-text);
+    font-family: var(--font-heading);
+    font-style: normal;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* The arrow to the next card. */
+.slide-skill:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0.15rem;
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Again and again: a red mark in the corner. */
+.slide-skill-loop {
+    border-color: var(--color-primary);
+}
+
+.slide-skill-loop::before {
+    content: "↻";
+    position: absolute;
+    top: -0.9rem;
+    right: -0.9rem;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 1.4rem;
+    font-weight: 700;
+    animation: skill-spin 1.2s 1.2s ease-in-out both;
+}
+
+@keyframes skill-spin {
+    from {
+        transform: rotate(-360deg);
+    }
+}
+
+.slide-skills-more {
+    display: grid;
+    gap: clamp(0.9rem, 2vw, 1.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-skills-more > div {
+    min-width: 0;
+    padding: 0.7rem 1rem;
+    border: 3px solid var(--color-text);
+    animation: flow-in 400ms 1s ease-out both;
+}
+
+.slide-content .slide-skills-more p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.35;
+}
+
+.slide-skills-later {
+    border-style: dashed;
+}
+
+.slide-skills-auto {
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-skills-auto strong {
+    color: var(--color-primary);
+}
+
+@media (min-width: 900px) {
+    .slide-skills {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(2rem, 3vw, 2.8rem);
+        margin: 0;
+    }
+
+    .slide-skill:not(:last-child)::after {
+        content: "→";
+        top: 50%;
+        left: 100%;
+        translate: 0.1rem -50%;
+        width: clamp(2rem, 3vw, 2.8rem);
+        text-align: center;
+    }
+
+    .slide-skills-more {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-skills) {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+
+    .slide:has(.slide-skills) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-skill,
+    .slide-skill-loop::before,
+    .slide-skills-more > div {
+        animation: none;
+    }
+}
+
+/* Two places with one arrow between them (a `.slide-flow` with three parts):
+   on a wide screen the two boxes share the row. */
+@media (min-width: 900px) {
+    .slide-flow:has(> :nth-child(3):last-child) {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+}
+
+/* The team's branches inside a flow box: one chip per branch. */
+.slide-content .slide-flow-branches ul {
+    gap: 0.5rem;
+    margin: 0;
+    max-width: none;
+    width: 100%;
+}
+
+.slide-content .slide-flow-branches li {
+    padding: 0.35rem 0.7rem;
+    border: 2px solid var(--color-text);
+    background: var(--color-bg);
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+    text-align: left;
+}
+
+.slide-content .slide-flow-branches li::before {
+    display: none;
+}
+
+.slide-flow-branches code {
+    padding: 0;
+    background: none;
+}
+
+/* main: the black box with the red shadow, as on the gate slide. */
+.slide-flow-main {
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-flow-main h3 {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-transform: none;
+}
+
+/* Glossary (`<div class="slide-words" markdown>` with one `<div class="slide-word" markdown>`
+   per word: ### English word, **Bulgarian word:** meaning, then what it is like).
+   Paper cards; the comparison sits under a black line with a red "≈". */
+.slide-words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.7rem, 2vw, 1.5rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-word {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(0.8rem, 1.8vw, 1.2rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-word h3 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.2rem, 3vw, 2.6rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+
+.slide-content .slide-word p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.35;
+}
+
+.slide-content .slide-word p:last-child {
+    margin-top: auto;
+    padding-top: 0.6rem;
+}
+
+.slide-word p:last-child::before {
+    content: "≈ ";
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.slide-content .slide-word p:first-of-type {
+    margin-bottom: 0.8rem;
+}
+
+.slide-word p + p {
+    border-top: 2px solid var(--color-text);
+}
+
+.slide-word:nth-child(2) { animation-delay: 120ms; }
+.slide-word:nth-child(3) { animation-delay: 240ms; }
+.slide-word:nth-child(4) { animation-delay: 360ms; }
+.slide-word:nth-child(5) { animation-delay: 480ms; }
+.slide-word:nth-child(6) { animation-delay: 600ms; }
+
+@media (min-width: 900px) {
+    .slide-words {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0;
+    }
+
+    .slide-words:has(> :nth-child(5)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* The restaurant tour (`<div class="slide-tour" markdown>` with a list: each item is
+   **who** `folder` what). A grid of tickets: the role big, the folder as a black chip.
+   The last ticket (the store room, never shared) is dashed and flat. */
+.slide-content .slide-tour ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.7rem, 1.6vw, 1.2rem);
+    max-width: none;
+    margin: 0;
+}
+
+.slide-content .slide-tour li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: clamp(0.7rem, 1.4vw, 1rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+    line-height: 1.3;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-tour li::before {
+    display: none;
+}
+
+.slide-tour strong {
+    font-family: var(--font-heading);
+    font-size: clamp(1.1rem, 2.4vw, 2rem);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.slide-tour code {
+    max-width: 100%;
+    padding: 0.15em 0.45em;
+    background: var(--color-text);
+    color: var(--color-surface);
+    overflow-wrap: anywhere;
+}
+
+.slide-content .slide-tour li:last-child {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+}
+
+.slide-tour li:nth-child(2) { animation-delay: 100ms; }
+.slide-tour li:nth-child(3) { animation-delay: 200ms; }
+.slide-tour li:nth-child(4) { animation-delay: 300ms; }
+.slide-tour li:nth-child(5) { animation-delay: 400ms; }
+.slide-tour li:nth-child(6) { animation-delay: 500ms; }
+.slide-tour li:nth-child(7) { animation-delay: 600ms; }
+.slide-tour li:nth-child(8) { animation-delay: 700ms; }
+
+@media (min-width: 900px) {
+    .slide-tour {
+        grid-column: 1 / -1;
+    }
+
+    .slide-content .slide-tour ul {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .slide-content > p:first-child:has(+ .slide-tour) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The path of one request (`<div class="slide-request" markdown>` with a numbered
+   list: each step is **who** what). Red numbers on a black line, the actor as a
+   label; Controller, Model and Template/View get their own label colours, so the
+   same actor is easy to spot when it comes back. Two columns on a wide screen. */
+.slide-content .slide-request ol {
+    gap: 0;
+    max-width: none;
+    margin: 0;
+}
+
+.slide-content .slide-request li {
+    position: relative;
+    padding: 0.2rem 0 clamp(0.8rem, 1.6vw, 1.2rem) 3.2rem;
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+    line-height: 1.35;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-request li::before {
+    content: counter(point);
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 1.2rem;
+    z-index: 1;
+}
+
+/* The line that joins the numbers. */
+.slide-content .slide-request li::after {
+    content: "";
+    position: absolute;
+    left: calc(1.05rem - 2px);
+    top: 2.1rem;
+    bottom: 0;
+    width: 4px;
+    background: var(--color-text);
+}
+
+.slide-content .slide-request li:last-child::after {
+    display: none;
+}
+
+.slide-request strong {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    border: 2px solid var(--color-text);
+    background: var(--color-surface);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Controller, Model and Template sit at 2-6; the browser (1 and 7) stays plain. */
+.slide-request li:is(:nth-child(2), :nth-child(4)) strong {
+    background: var(--color-text);
+    color: var(--color-surface);
+}
+
+.slide-request li:is(:nth-child(3), :nth-child(5)) strong {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-request li:nth-child(6) strong {
+    border-style: dashed;
+}
+
+.slide-request li:nth-child(2) { animation-delay: 150ms; }
+.slide-request li:nth-child(3) { animation-delay: 300ms; }
+.slide-request li:nth-child(4) { animation-delay: 450ms; }
+.slide-request li:nth-child(5) { animation-delay: 600ms; }
+.slide-request li:nth-child(6) { animation-delay: 750ms; }
+.slide-request li:nth-child(7) { animation-delay: 900ms; }
+
+@media (min-width: 900px) {
+    .slide-request {
+        grid-column: 1 / -1;
+    }
+
+    .slide-content .slide-request ol {
+        grid-template-rows: repeat(4, auto);
+        grid-auto-flow: column;
+        column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    /* The 4th step ends the first column: no line down from it. */
+    .slide-content .slide-request li:nth-child(4)::after {
+        display: none;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-request) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The team's roles (`<div class="slide-roles" markdown>` with one
+   `<div class="slide-role" markdown>` per role: ### name, what they look after,
+   then their files as `code`). Paper cards; the files are black chips at the bottom. */
+.slide-roles {
+    display: grid;
+    gap: clamp(1rem, 2.4vw, 2rem);
+    margin: 0 0 1.25rem;
+}
+
+.slide-role {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-role:nth-child(2) { animation-delay: 200ms; }
+.slide-role:nth-child(3) { animation-delay: 400ms; }
+
+.slide-role h3 {
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 3px solid var(--color-text);
+    font-size: clamp(1.6rem, 2.8vw, 2.5rem);
+    line-height: 1;
+}
+
+.slide-content .slide-role p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+    line-height: 1.35;
+}
+
+.slide-content .slide-role p:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.slide-role p:last-child code {
+    padding: 0.15em 0.45em;
+    background: var(--color-text);
+    color: var(--color-surface);
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+}
+
+@media (min-width: 900px) {
+    .slide-roles {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-roles) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* When something breaks (`<div class="slide-fixes" markdown>` with a list: each
+   item is **what you see** what to try). The symptom is a dark terminal strip,
+   the fix sits under it on paper. The last item ("nothing helped?") is the red
+   strip across the whole row. */
+.slide-content .slide-fixes ul {
+    display: grid;
+    gap: clamp(0.8rem, 1.8vw, 1.3rem);
+    max-width: none;
+    margin: 0;
+}
+
+.slide-content .slide-fixes li {
+    min-width: 0;
+    padding: 0 0.8rem 0.8rem;
+    overflow-wrap: anywhere;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.35;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-fixes li::before {
+    display: none;
+}
+
+.slide-fixes li > strong:first-child {
+    display: block;
+    margin: 0 -0.8rem 0.5rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--color-text);
+    color: var(--color-surface);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 400;
+}
+
+.slide-fixes li > strong:first-child code {
+    padding: 0;
+    background: none;
+    color: var(--color-primary);
+}
+
+.slide-content .slide-fixes li:last-child {
+    padding: 0.8rem 1rem;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-fixes li:last-child > strong:first-child {
+    display: inline;
+    margin: 0 0.6rem 0 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.slide-fixes li:nth-child(2) { animation-delay: 100ms; }
+.slide-fixes li:nth-child(3) { animation-delay: 200ms; }
+.slide-fixes li:nth-child(4) { animation-delay: 300ms; }
+.slide-fixes li:nth-child(5) { animation-delay: 400ms; }
+.slide-fixes li:nth-child(6) { animation-delay: 500ms; }
+.slide-fixes li:nth-child(7) { animation-delay: 650ms; }
+
+@media (min-width: 600px) {
+    .slide-content .slide-fixes ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .slide-content .slide-fixes li:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 900px) {
+    .slide-fixes {
+        grid-column: 1 / -1;
+    }
+
+    .slide-content .slide-fixes ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .slide-content > p:first-child:has(+ .slide-fixes) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* The checklist (`<div class="slide-checklist" markdown>` with a list of `[ ]` items).
+   One paper sheet with ruled rows; the box is a button that ticks the row off
+   (`js/deck.js`): a red ✓, and the row fades a little. */
+.slide-checklist {
+    padding: clamp(0.6rem, 1.6vw, 1rem) clamp(0.9rem, 2vw, 1.5rem);
+    margin: 0 0 1.25rem;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+}
+
+.slide-content .slide-checklist ul {
+    gap: 0;
+    max-width: none;
+    margin: 0;
+}
+
+.slide-content .slide-checklist li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 2.5rem;
+    border-bottom: 1px solid rgb(20 18 16 / 15%);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.3;
+    transition: opacity var(--transition);
+}
+
+.slide-content .slide-checklist li::before {
+    display: none;
+}
+
+.slide-content .slide-checklist li:has([aria-pressed="true"]) {
+    opacity: 0.55;
+}
+
+.slide-check {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+}
+
+.slide-check:hover {
+    transform: none;
+    background: var(--color-bg);
+}
+
+.slide-check[aria-pressed="true"]::after {
+    content: "✓";
+    position: absolute;
+    inset: -0.45rem -0.2rem 0 0.1rem;
+    color: var(--color-primary);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (min-width: 900px) {
+    .slide-checklist {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .slide-content .slide-checklist ul {
+        display: block;
+        columns: 2;
+        column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .slide-content .slide-checklist li {
+        break-inside: avoid;
+    }
+
+    .slide-content > p:first-child:has(+ .slide-checklist) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Slides full of cards get the smaller headline, as on the demo slides. */
+@media (min-width: 900px) {
+    .slide:has(.slide-words, .slide-tour, .slide-request, .slide-roles, .slide-fixes, .slide-checklist) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-word,
+    .slide-tour li,
+    .slide-request li,
+    .slide-role,
+    .slide-fixes li {
+        animation: none;
+    }
+}
+
+/* How an LLM writes (`<div class="slide-predict" markdown>`: the start of a sentence,
+   a list of possible next words with the chosen one in **bold**, then one line).
+   A paper card: the sentence ends with a blinking cursor, the words come in with
+   bars that show how likely they are (the first is the longest and red, it gets a
+   ✓), then the line appears under a black rule. */
+.slide-predict {
+    min-width: 0;
+    padding: clamp(1rem, 2.4vw, 1.8rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+}
+
+.slide-content .slide-predict > p:first-child {
+    max-width: none;
+    margin: 0 0 1.1rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-predict > p:first-child::after {
+    content: "";
+    display: inline-block;
+    width: 0.12em;
+    height: 0.85em;
+    margin-left: 0.15em;
+    vertical-align: -0.05em;
+    background: var(--color-primary);
+    animation: predict-caret 900ms steps(1) infinite;
+}
+
+@keyframes predict-caret {
+    50% {
+        opacity: 0;
+    }
+}
+
+.slide-content .slide-predict ul {
+    max-width: none;
+    gap: 0.7rem;
+    margin: 0;
+}
+
+.slide-content .slide-predict li {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0;
+    font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+    animation: flow-in 350ms ease-out both;
+}
+
+/* The bar: how likely the word is. */
+.slide-content .slide-predict li::before {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    width: var(--likely, 14%);
+    height: 0.9em;
+    background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    transform-origin: left;
+    transform: none;
+    animation: predict-bar 600ms ease-out both;
+    animation-delay: inherit;
+}
+
+.slide-content .slide-predict li:nth-child(1) {
+    --likely: 92%;
+    animation-delay: 500ms;
+}
+
+.slide-content .slide-predict li:nth-child(2) {
+    --likely: 38%;
+    animation-delay: 750ms;
+}
+
+.slide-content .slide-predict li:nth-child(3) {
+    --likely: 14%;
+    animation-delay: 1000ms;
+}
+
+.slide-content .slide-predict li:has(strong)::before {
+    background: var(--color-primary);
+}
+
+.slide-content .slide-predict li strong::after {
+    content: " ✓";
+    color: var(--color-primary);
+    animation: flow-in 300ms 1.8s ease-out both;
+}
+
+@keyframes predict-bar {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.slide-content .slide-predict > p:last-child {
+    max-width: none;
+    margin: 1.2rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    font-weight: 600;
+    animation: flow-in 400ms 2.2s ease-out both;
+}
+
+/* Terms next to the predictor (`<div class="slide-terms" markdown>` with a list:
+   **term:** meaning). Bigger text, each term under a black rule. */
+.slide-content .slide-terms ul {
+    max-width: none;
+    gap: 0;
+    margin: 0;
+}
+
+.slide-content .slide-terms li {
+    padding: 0.8rem 0 0.8rem 1.6rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    line-height: 1.35;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-terms li::before {
+    top: 1.35em;
+}
+
+.slide-content .slide-terms li:nth-child(2) {
+    animation-delay: 150ms;
+}
+
+.slide-content .slide-terms li:nth-child(3) {
+    animation-delay: 300ms;
+}
+
+@media (min-width: 900px) {
+    .slide:has(.slide-predict) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+
+    .slide-run:has(> .slide-predict) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-predict li,
+    .slide-content .slide-predict li::before,
+    .slide-content .slide-predict li strong::after,
+    .slide-content .slide-predict > p:last-child,
+    .slide-content .slide-predict > p:first-child::after,
+    .slide-content .slide-terms li {
+        animation: none;
+    }
+}
+
+/* The modes of Claude Code (`<div class="slide-modes" markdown>`: ### key, a list of
+   modes, each `status text` what it means, the one to use in **bold**, then one line).
+   The key cap is pressed three times; each press lights the next status line in the
+   dark window, and the last one (plan mode) stays lit in red. */
+.slide-modes {
+    min-width: 0;
+}
+
+.slide-modes > h3 {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.35rem 0.9rem;
+    background: var(--color-bg);
+    border: 3px solid var(--color-text);
+    box-shadow: 0 5px 0 0 var(--color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+    line-height: 1.1;
+    text-transform: none;
+    animation: mode-press 900ms 300ms 3 both;
+}
+
+@keyframes mode-press {
+    0%,
+    30%,
+    100% {
+        transform: none;
+        box-shadow: 0 5px 0 0 var(--color-text);
+    }
+    10%,
+    20% {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 0 var(--color-text);
+        border-color: var(--color-primary);
+    }
+}
+
+.slide-content .slide-modes ul {
+    max-width: none;
+    gap: 0;
+    margin: 0;
+    padding: 0.4rem 0;
+    background: var(--color-text);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+}
+
+.slide-content .slide-modes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+    padding: 0.55rem 1rem 0.55rem 2.2rem;
+    color: var(--color-bg);
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+    opacity: 0.3;
+}
+
+.slide-content .slide-modes li::before {
+    content: "❯";
+    top: 0.55rem;
+    left: 1rem;
+    width: auto;
+    height: auto;
+    background: none;
+    transform: none;
+    color: var(--color-primary);
+    opacity: 0;
+}
+
+.slide-content .slide-modes li code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 1em;
+}
+
+.slide-content .slide-modes li strong {
+    display: contents;
+}
+
+.slide-content .slide-modes li:nth-child(1) {
+    animation: mode-pass 900ms 300ms both;
+}
+
+.slide-content .slide-modes li:nth-child(1)::before {
+    animation: mode-pass-mark 900ms 300ms both;
+}
+
+.slide-content .slide-modes li:nth-child(2) {
+    animation: mode-pass 900ms 1200ms both;
+}
+
+.slide-content .slide-modes li:nth-child(2)::before {
+    animation: mode-pass-mark 900ms 1200ms both;
+}
+
+.slide-content .slide-modes li:has(strong) {
+    animation: mode-stay 300ms 2100ms both;
+}
+
+.slide-content .slide-modes li:has(strong)::before {
+    animation: mode-stay-mark 300ms 2100ms both;
+}
+
+.slide-content .slide-modes li:has(strong) code {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+@keyframes mode-pass {
+    10%,
+    90% {
+        opacity: 1;
+    }
+}
+
+@keyframes mode-pass-mark {
+    10%,
+    90% {
+        opacity: 1;
+    }
+}
+
+@keyframes mode-stay {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes mode-stay-mark {
+    to {
+        opacity: 1;
+    }
+}
+
+.slide-content .slide-modes > p {
+    max-width: none;
+    margin: 1.2rem 0 0;
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    line-height: 1.4;
+    animation: flow-in 400ms 2.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-modes > h3,
+    .slide-content .slide-modes li,
+    .slide-content .slide-modes li::before,
+    .slide-content .slide-modes > p {
+        animation: none;
+    }
+
+    .slide-content .slide-modes li:has(strong),
+    .slide-content .slide-modes li:has(strong)::before {
+        opacity: 1;
+    }
+}
+
+/* A file Claude writes (`<div class="slide-file" markdown>`: ### file name, **title**,
+   one line, then a list = the plan). A paper sheet with a hard shadow and the file
+   name on a black tab; the plan items come in one after the other, each with an
+   empty box. It comes in after the conversation next to it. */
+.slide-file {
+    position: relative;
+    min-width: 0;
+    margin-top: 1.6rem;
+    padding: clamp(1rem, 2.2vw, 1.6rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 450ms 3s ease-out both;
+}
+
+.slide-file > h3 {
+    position: absolute;
+    bottom: 100%;
+    left: -3px;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.2;
+    text-transform: none;
+}
+
+.slide-content .slide-file > p {
+    max-width: none;
+    margin: 0 0 0.4rem;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+}
+
+.slide-content .slide-file > p:first-of-type {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-file ul {
+    max-width: none;
+    gap: 0;
+    margin: 0.8rem 0 0;
+}
+
+.slide-content .slide-file li {
+    padding: 0.55rem 0 0.55rem 2rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    animation: flow-in 350ms ease-out both;
+}
+
+/* The empty box of a plan item. */
+.slide-content .slide-file li::before {
+    top: 0.75rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    background: none;
+    border: 2px solid var(--color-text);
+    transform: none;
+}
+
+.slide-content .slide-file li:nth-child(1) {
+    animation-delay: 3.4s;
+}
+
+.slide-content .slide-file li:nth-child(2) {
+    animation-delay: 3.6s;
+}
+
+.slide-content .slide-file li:nth-child(3) {
+    animation-delay: 3.8s;
+}
+
+.slide-content .slide-file li:nth-child(4) {
+    animation-delay: 4s;
+}
+
+.slide-content .slide-file li:nth-child(5) {
+    animation-delay: 4.2s;
+}
+
+/* What Claude does next (`<div class="slide-after" markdown>`: ### heading, a numbered
+   list, each item starting with a **verb**). Red numbered squares on a black line,
+   one after the other, between the conversation and the file it writes. */
+.slide-after {
+    min-width: 0;
+}
+
+.slide-after > h3 {
+    margin: 0 0 0.8rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-after ol {
+    max-width: none;
+    gap: 0;
+    margin: 0;
+    counter-reset: after;
+}
+
+.slide-content .slide-after li {
+    counter-increment: after;
+    padding: 0.55rem 0 0.55rem 2.6rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.3;
+    animation: flow-in 350ms ease-out both;
+}
+
+.slide-content .slide-after li::before {
+    content: counter(after);
+    top: 0.5rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    transform: none;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+}
+
+.slide-content .slide-after li:nth-child(1) { animation-delay: 1.9s; }
+.slide-content .slide-after li:nth-child(2) { animation-delay: 2.2s; }
+.slide-content .slide-after li:nth-child(3) { animation-delay: 2.5s; }
+.slide-content .slide-after li:nth-child(4) { animation-delay: 2.8s; }
+
+/* The file and the "why" card under it. */
+.slide-result {
+    display: grid;
+    gap: clamp(1rem, 2.4vw, 1.6rem);
+    min-width: 0;
+}
+
+/* Why it matters (`<div class="slide-why" markdown>`: ### heading, one or two lines).
+   A black card with a red shadow and a red heading. */
+.slide-why {
+    min-width: 0;
+    padding: clamp(0.9rem, 1.8vw, 1.3rem);
+    background: var(--color-text);
+    color: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+    animation: flow-in 400ms 4.4s ease-out both;
+}
+
+.slide-why > h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.slide-content .slide-why p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.4;
+}
+
+.slide-content .slide-why code {
+    background: color-mix(in srgb, var(--color-bg) 18%, transparent);
+    color: inherit;
+}
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-after) {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    }
+
+    .slide-run > .slide-chat li {
+        max-width: 95%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-file,
+    .slide-content .slide-file li,
+    .slide-content .slide-after li,
+    .slide-why {
+        animation: none;
+    }
+}
+
+/* The end of a path of skills (`.slide-skill.slide-skill-done`): a black card with a
+   red shadow and a red ✓ instead of a number. */
+.slide-skill-done {
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+.slide-skill-done > h3 {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
+
+.slide-skill-done > h3::before {
+    content: "✓";
+}
+
+.slide-skill-done > p:last-child em {
+    border-top-color: var(--color-surface);
+}
+
+.slide-skill-done code {
+    background: color-mix(in srgb, var(--color-bg) 18%, transparent);
+    color: inherit;
+}
+
+/* A single card under the path takes the whole row. */
+.slide-skills-more > :only-child {
+    grid-column: 1 / -1;
+}
+
+/* The plan `/next` works on (`.slide-file.slide-file-next`): the sheet comes first, the
+   first item gets a red frame and a "/next" tag, and once the page is built it gets a
+   red ✓ in its box. */
+.slide-file-next {
+    animation-delay: 0.4s;
+}
+
+.slide-content .slide-file-next li:nth-child(1) { animation-delay: 0.7s; }
+.slide-content .slide-file-next li:nth-child(2) { animation-delay: 0.9s; }
+.slide-content .slide-file-next li:nth-child(3) { animation-delay: 1.1s; }
+.slide-content .slide-file-next li:nth-child(4) { animation-delay: 1.3s; }
+.slide-content .slide-file-next li:nth-child(5) { animation-delay: 1.5s; }
+
+.slide-content .slide-file-next li:first-child {
+    box-shadow: inset 0 0 0 3px var(--color-primary);
+    padding-left: 2.5rem;
+    padding-right: 4.8rem;
+    animation:
+        flow-in 350ms 0.7s ease-out both,
+        next-pick 300ms 1.5s ease-out both;
+}
+
+/* The "/next" tag on the picked item. */
+.slide-content .slide-file-next li:first-child::after {
+    content: "/next";
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    padding: 0.15rem 0.5rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em;
+    transform: translateY(-50%);
+    animation: flow-in 300ms 1.5s ease-out both;
+}
+
+/* The ✓ that ticks the item when the work is done. */
+.slide-content .slide-file-next li:first-child::before {
+    content: "✓";
+    left: 0.5rem;
+    display: grid;
+    place-items: center;
+    color: transparent;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    line-height: 1;
+    animation: next-tick 300ms 4.4s ease-out both;
+}
+
+@keyframes next-pick {
+    from {
+        box-shadow: inset 0 0 0 3px transparent;
+    }
+}
+
+@keyframes next-tick {
+    to {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+}
+
+.slide-content .slide-file-next ~ .slide-after li:nth-child(5) {
+    animation-delay: 3.1s;
+}
+
+/* The page you open afterwards (`<div class="slide-browser" markdown>`: ### address,
+   **page title**, a list). A small browser window: black bar with the address, the
+   page under it. It comes in after the build steps. */
+.slide-browser {
+    min-width: 0;
+    align-self: start;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 450ms 3.6s ease-out both;
+}
+
+.slide-browser > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+    line-height: 1.2;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+/* The three window dots. */
+.slide-browser > h3::before {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow:
+        0.95rem 0 0 var(--color-bg),
+        1.9rem 0 0 var(--color-bg);
+    margin-right: 1.9rem;
+}
+
+.slide-content .slide-browser > p {
+    max-width: none;
+    margin: 0;
+    padding: clamp(0.8rem, 1.8vw, 1.2rem) clamp(0.9rem, 2vw, 1.3rem) 0.4rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 3vw, 2.6rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-browser ul {
+    max-width: none;
+    gap: 0;
+    margin: 0;
+    padding: 0 clamp(0.9rem, 2vw, 1.3rem) clamp(0.8rem, 1.8vw, 1.2rem);
+}
+
+.slide-content .slide-browser li {
+    padding: 0.55rem 0 0.55rem 1.4rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    animation: flow-in 350ms ease-out both;
+}
+
+.slide-content .slide-browser li:nth-child(1) { animation-delay: 3.9s; }
+.slide-content .slide-browser li:nth-child(2) { animation-delay: 4s; }
+.slide-content .slide-browser li:nth-child(3) { animation-delay: 4.1s; }
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-file-next) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .slide-run > .slide-file-next {
+        align-self: start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-file-next li:first-child,
+    .slide-content .slide-file-next li:first-child::after,
+    .slide-browser,
+    .slide-content .slide-browser li {
+        animation: none;
+    }
+
+    .slide-content .slide-file-next li:first-child::before {
+        animation: none;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+}
+
+/* The files Claude reads (`<div class="slide-tree" markdown>`: ### folder name, a list
+   where each row starts with `file`, the team's own files in **bold**, then one line).
+   A folder card: the name on a black bar, one row per file (black chip + what it
+   says), the team's files with a red chip and a red edge. Rows come in one by one. */
+.slide-tree {
+    min-width: 0;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 450ms 0.4s ease-out both;
+}
+
+.slide-tree > h3 {
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.2;
+    text-transform: none;
+}
+
+.slide-content .slide-tree ul {
+    max-width: none;
+    gap: 0;
+    margin: 0;
+    padding: 0.3rem clamp(0.9rem, 2vw, 1.3rem) 0;
+}
+
+.slide-content .slide-tree li {
+    padding: 0.65rem 0 0.65rem 12.9rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.3;
+    animation: flow-in 350ms ease-out both;
+}
+
+.slide-content .slide-tree li:first-child {
+    border-top: 0;
+}
+
+.slide-content .slide-tree li::before {
+    display: none;
+}
+
+/* The file chip hangs in a fixed column on the left, the text flows after it. */
+.slide-content .slide-tree li > code:first-child,
+.slide-content .slide-tree li > strong:first-child > code:first-child {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 11rem;
+    margin: 0 1rem 0 -12rem;
+    padding: 0.2rem 0.55rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: 0.85em;
+    font-weight: 400;
+}
+
+/* The team's own files: a red chip and a red edge. */
+.slide-content .slide-tree li > strong {
+    font-weight: 600;
+}
+
+.slide-content .slide-tree li:has(> strong) {
+    box-shadow: inset 4px 0 0 var(--color-primary);
+}
+
+.slide-content .slide-tree li > strong:first-child > code:first-child:first-child {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.slide-content .slide-tree li:nth-child(1) { animation-delay: 0.8s; }
+.slide-content .slide-tree li:nth-child(2) { animation-delay: 1.1s; }
+.slide-content .slide-tree li:nth-child(3) { animation-delay: 1.4s; }
+.slide-content .slide-tree li:nth-child(4) { animation-delay: 1.7s; }
+.slide-content .slide-tree li:nth-child(5) { animation-delay: 2s; }
+.slide-content .slide-tree li:nth-child(6) { animation-delay: 2.3s; }
+
+/* The line under the files. */
+.slide-content .slide-tree > p {
+    max-width: none;
+    margin: 0;
+    padding: 0.7rem clamp(0.9rem, 2vw, 1.3rem);
+    border-top: 3px solid var(--color-text);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    animation: flow-in 350ms 2.5s ease-out both;
+}
+
+/* The "why" card next to the files comes right after them. */
+.slide-tree ~ .slide-why {
+    align-self: start;
+    animation-delay: 2.9s;
+}
+
+.slide-content .slide-tree ~ .slide-why p + p {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 2px solid color-mix(in srgb, var(--color-surface) 35%, transparent);
+}
+
+@media (max-width: 599px) {
+    .slide-content .slide-tree li {
+        padding-left: 0.9rem;
+    }
+
+    .slide-content .slide-tree li > code:first-child,
+    .slide-content .slide-tree li > strong:first-child > code:first-child {
+        display: table;
+        width: auto;
+        margin: 0 0 0.35rem;
+    }
+}
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-tree) {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-tree,
+    .slide-content .slide-tree li,
+    .slide-content .slide-tree > p {
+        animation: none;
+    }
+}
+
+/* The design lab (`<div class="slide-lab" markdown>`: ### address, a list of three
+   options with the chosen one in **bold**, one line). A browser window like
+   `.slide-browser` with three small page sketches side by side; the chosen one
+   gets a red frame and a red tick after the others came in. */
+.slide-lab {
+    min-width: 0;
+    align-self: start;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 450ms 3.1s ease-out both;
+}
+
+.slide-lab > h3 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.5rem 0.8rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+    line-height: 1.2;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.slide-lab > h3::before {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow:
+        0.95rem 0 0 var(--color-bg),
+        1.9rem 0 0 var(--color-bg);
+    margin-right: 2.5rem;
+}
+
+.slide-content .slide-lab ul {
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1.2vw, 0.9rem);
+    margin: 0;
+    padding: clamp(0.8rem, 1.8vw, 1.2rem) clamp(0.8rem, 1.8vw, 1.2rem) 0.4rem;
+}
+
+.slide-content .slide-lab li {
+    padding: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-content .slide-lab li > strong {
+    font-weight: inherit;
+}
+
+/* The page sketch above each label. */
+.slide-content .slide-lab li::before {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    margin: 0 0 0.45rem;
+    border: 2px solid var(--color-text);
+    transform: none;
+}
+
+/* A: calm, lines of text on white. */
+.slide-content .slide-lab li:nth-child(1)::before {
+    background:
+        linear-gradient(var(--color-text), var(--color-text)) 15% 16% / 55% 7% no-repeat,
+        linear-gradient(color-mix(in srgb, var(--color-text) 25%, transparent), color-mix(in srgb, var(--color-text) 25%, transparent)) 15% 34% / 70% 4% no-repeat,
+        linear-gradient(color-mix(in srgb, var(--color-text) 25%, transparent), color-mix(in srgb, var(--color-text) 25%, transparent)) 15% 42% / 62% 4% no-repeat,
+        linear-gradient(color-mix(in srgb, var(--color-text) 25%, transparent), color-mix(in srgb, var(--color-text) 25%, transparent)) 15% 50% / 66% 4% no-repeat,
+        var(--color-surface);
+}
+
+/* B: warm, a big red title and two cards on paper. */
+.slide-content .slide-lab li:nth-child(2)::before {
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) 50% 12% / 76% 22% no-repeat,
+        linear-gradient(var(--color-text), var(--color-text)) 14% 82% / 34% 34% no-repeat,
+        linear-gradient(var(--color-text), var(--color-text)) 86% 82% / 34% 34% no-repeat,
+        var(--color-bg);
+}
+
+/* C: playful, a red circle on black. */
+.slide-content .slide-lab li:nth-child(3)::before {
+    background:
+        radial-gradient(circle at 68% 34%, var(--color-primary) 0 22%, transparent 23%),
+        linear-gradient(var(--color-surface), var(--color-surface)) 15% 72% / 60% 6% no-repeat,
+        linear-gradient(var(--color-surface), var(--color-surface)) 15% 82% / 40% 6% no-repeat,
+        var(--color-text);
+}
+
+.slide-content .slide-lab li:nth-child(1) { animation-delay: 3.4s; }
+.slide-content .slide-lab li:nth-child(2) { animation-delay: 3.6s; }
+.slide-content .slide-lab li:nth-child(3) { animation-delay: 3.8s; }
+
+/* The chosen one: lifted, red frame, red tick. */
+.slide-content .slide-lab li:has(> strong) {
+    position: relative;
+    color: var(--color-primary);
+    animation:
+        flow-in 400ms 3.6s ease-out both,
+        lab-pick 400ms 4.6s ease-out both;
+}
+
+.slide-content .slide-lab li:has(> strong)::before {
+    animation: lab-pick-frame 400ms 4.6s ease-out both;
+}
+
+.slide-content .slide-lab li:has(> strong)::after {
+    content: "✓";
+    position: absolute;
+    top: -0.6rem;
+    right: -0.6rem;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    animation: lab-tick 350ms 4.9s ease-out both;
+}
+
+@keyframes lab-pick {
+    from {
+        color: var(--color-text);
+        transform: none;
+    }
+
+    to {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes lab-pick-frame {
+    from {
+        border-color: var(--color-text);
+        box-shadow: none;
+    }
+
+    to {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary);
+    }
+}
+
+@keyframes lab-tick {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+}
+
+/* The line under the options. */
+.slide-content .slide-lab > p {
+    max-width: none;
+    margin: 0;
+    padding: 0.7rem clamp(0.8rem, 1.8vw, 1.2rem);
+    border-top: 3px solid var(--color-text);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    animation: flow-in 350ms 5.2s ease-out both;
+}
+
+@media (min-width: 900px) {
+    .slide:has(.slide-lab) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-lab,
+    .slide-content .slide-lab li,
+    .slide-content .slide-lab li::before,
+    .slide-content .slide-lab li::after,
+    .slide-content .slide-lab > p {
+        animation: none;
+    }
+
+    .slide-content .slide-lab li:has(> strong) {
+        color: var(--color-primary);
+    }
+
+    .slide-content .slide-lab li:has(> strong)::before {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary);
+    }
+}
+
+/* What you type to Claude (`<div class="slide-asks" markdown>`: a list, each row
+   **label** `command` the request, links as *placeholders*). Dark terminal cards with
+   a red label on top and a red prompt sign; placeholders are dashed boxes. */
+.slide-content .slide-asks ul {
+    max-width: none;
+    gap: clamp(1.4rem, 3vw, 2rem);
+    margin: 0;
+    padding-top: 0.9rem;
+}
+
+.slide-content .slide-asks li {
+    position: relative;
+    padding: clamp(1rem, 2vw, 1.4rem) clamp(0.9rem, 2vw, 1.3rem) clamp(0.9rem, 2vw, 1.2rem) 2.6rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    box-shadow: var(--shadow);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+    line-height: 1.5;
+    animation: flow-in 450ms ease-out both;
+}
+
+.slide-content .slide-asks li::before {
+    content: "❯";
+    top: clamp(1rem, 2vw, 1.4rem);
+    left: 1rem;
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--color-primary);
+    transform: none;
+}
+
+.slide-content .slide-asks li > strong:first-child {
+    position: absolute;
+    top: -0.9rem;
+    left: -3px;
+    padding: 0.2rem 0.7rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.slide-content .slide-asks li > code {
+    padding: 0;
+    background: none;
+    color: var(--color-primary);
+    font-size: 1em;
+}
+
+.slide-content .slide-asks li > em {
+    padding: 0 0.3rem;
+    border: 2px dashed color-mix(in srgb, var(--color-bg) 60%, transparent);
+    font-style: normal;
+    white-space: nowrap;
+}
+
+.slide-content .slide-run:has(> .slide-asks) .slide-run-result li {
+    font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.slide-content .slide-asks li:nth-child(1) { animation-delay: 1.4s; }
+.slide-content .slide-asks li:nth-child(2) { animation-delay: 2s; }
+.slide-content .slide-asks li:nth-child(3) { animation-delay: 2.6s; }
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-asks) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        align-items: center;
+    }
+
+    .slide:has(.slide-asks) .slide-title {
+        font-size: clamp(2.6rem, 5.5vw, 5rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-asks li {
+        animation: none;
+    }
+}
+
+/* The plan `/add-feature` writes to (`.slide-file.slide-file-add`): the sheet is there
+   from the start with item 1 already ticked (it was built with `/next`); after the
+   steps, the last item slides in with a red frame and a "нова" tag. */
+.slide-file-add {
+    animation-delay: 0.4s;
+}
+
+.slide-content .slide-file-add li:nth-child(1) { animation-delay: 0.7s; }
+.slide-content .slide-file-add li:nth-child(2) { animation-delay: 0.9s; }
+.slide-content .slide-file-add li:nth-child(3) { animation-delay: 1.1s; }
+
+.slide-content .slide-file-add li:first-child::before {
+    content: "✓";
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.slide-content .slide-file-add li:last-child {
+    padding-left: 2.5rem;
+    padding-right: 4.2rem;
+    box-shadow: inset 0 0 0 3px var(--color-primary);
+    font-weight: 600;
+    animation: plan-add 500ms 3.4s ease-out both;
+}
+
+.slide-content .slide-file-add li:last-child::before {
+    left: 0.5rem;
+}
+
+.slide-content .slide-file-add li:last-child::after {
+    content: "нова";
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    padding: 0.15rem 0.5rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: translateY(-50%);
+}
+
+@keyframes plan-add {
+    from {
+        opacity: 0;
+        transform: translateY(-0.6rem) scale(0.96);
+        box-shadow: inset 0 0 0 3px transparent;
+    }
+
+    60% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-file-add) {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 1fr);
+    }
+
+    .slide-run > .slide-file-add {
+        align-self: start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-content .slide-file-add li:last-child {
+        animation: none;
+    }
+}
+
+/* The daily cycle (`<div class="slide-skills slide-cycle" markdown>`): the path of skills,
+   the bottom line of each card says when, and a last `<div class="slide-cycle-back" markdown>`
+   leads back to the first card. On a phone it is a black strip with a red ↺; on a wide
+   screen a black U-shaped line from the last card back up to the first. */
+.slide-cycle > .slide-skill:nth-last-child(2)::after {
+    content: "↓";
+}
+
+.slide-cycle-back {
+    position: relative;
+    padding: 0.7rem 1rem 0.7rem 3.2rem;
+    background: var(--color-text);
+    color: var(--color-surface);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+    animation: flow-in 400ms 1s ease-out both;
+}
+
+.slide-cycle-back::before {
+    content: "↺";
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    translate: 0 -50%;
+    color: var(--color-primary);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.slide-content .slide-cycle-back p {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.35;
+}
+
+.slide-cycle-back strong {
+    color: var(--color-primary);
+}
+
+.slide-cycle-back code {
+    background: color-mix(in srgb, var(--color-bg) 18%, transparent);
+    color: inherit;
+}
+
+@media (min-width: 900px) {
+    .slide-cycle {
+        --cycle-gap: clamp(2rem, 3vw, 2.8rem);
+        row-gap: 0;
+    }
+
+    /* The last card has no arrow to the right: the U takes over. */
+    .slide-cycle > .slide-skill:nth-last-child(2)::after {
+        content: none;
+    }
+
+    /* The U runs from the middle of the last card to the middle of the first one. */
+    .slide-cycle-back {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        height: 3.4rem;
+        margin: 0 calc((100% - 3 * var(--cycle-gap)) / 8);
+        padding: 0;
+        background: none;
+        color: var(--color-text);
+        box-shadow: none;
+        border: 3px solid var(--color-text);
+        border-top: none;
+    }
+
+    /* The arrow head that points back up into the first card. */
+    .slide-cycle-back::before {
+        content: "▲";
+        top: -0.45rem;
+        left: 0;
+        translate: calc(-50% - 1.5px) 0;
+        color: var(--color-text);
+        font-size: 1.6rem;
+    }
+
+    .slide-content .slide-cycle-back p {
+        translate: 0 50%;
+        padding: 0.35rem 1rem;
+        background: var(--color-text);
+        color: var(--color-surface);
+        box-shadow: 4px 4px 0 0 var(--color-primary);
+    }
+
+    .slide:has(.slide-cycle) .slide-content > p:first-child {
+        grid-column: 1 / -1;
+        max-width: 60ch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-cycle-back {
+        animation: none;
+    }
+}
+
+/* A merge conflict (`<div class="slide-conflict" markdown>`: ### file name, a list of
+   three `**label** line` items = your version, your teammate's, what stays; one line).
+   A paper sheet with the file name on a black tab: the two versions come in from the
+   sides and meet at a red "≠", then the line that stays comes in last as a black card
+   with a red shadow and a red ✓ (after Claude's steps next to it). */
+.slide-conflict {
+    position: relative;
+    min-width: 0;
+    margin-top: 1.6rem;
+    padding: clamp(1rem, 2.2vw, 1.6rem);
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    box-shadow: var(--shadow);
+    animation: flow-in 400ms ease-out both;
+}
+
+.slide-conflict > h3 {
+    position: absolute;
+    bottom: 100%;
+    left: -3px;
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.2;
+    text-transform: none;
+}
+
+.slide-content .slide-conflict ul {
+    max-width: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 clamp(2.6rem, 4vw, 3.4rem);
+    margin: 0;
+}
+
+.slide-content .slide-conflict li {
+    padding: 0.8rem 1rem;
+    background: var(--color-surface);
+    border: 3px solid var(--color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(1rem, 1.7vw, 1.35rem);
+    line-height: 1.3;
+}
+
+.slide-content .slide-conflict li strong {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-heading);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Yours: red frame and hard shadow, from the left. */
+.slide-content .slide-conflict li:nth-child(1) {
+    border-color: var(--color-primary);
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+    animation: conflict-left 500ms 0.4s ease-out both;
+}
+
+.slide-content .slide-conflict li:nth-child(1) strong {
+    color: var(--color-primary);
+}
+
+/* Your teammate's: dashed, from the right. */
+.slide-content .slide-conflict li:nth-child(2) {
+    border-style: dashed;
+    animation: conflict-right 500ms 0.6s ease-out both;
+}
+
+/* The "≠" between the two versions. */
+.slide-content .slide-conflict li:nth-child(1)::before {
+    content: "≠";
+    top: 50%;
+    left: auto;
+    right: calc(-1 * clamp(2.6rem, 4vw, 3.4rem) / 2 - 3px);
+    z-index: 1;
+    width: 2.2rem;
+    height: 2.2rem;
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    line-height: 1;
+    transform: translate(50%, -50%);
+    animation: conflict-clash 500ms 1.1s ease-out both;
+}
+
+.slide-content .slide-conflict li:nth-child(2)::before {
+    content: none;
+}
+
+/* What stays: across both columns, a black card with a red shadow, under a red ↓. */
+.slide-content .slide-conflict li:nth-child(3) {
+    grid-column: 1 / -1;
+    margin-top: 2.6rem;
+    padding-right: 3.2rem;
+    background: var(--color-text);
+    color: var(--color-surface);
+    border-color: var(--color-text);
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+    animation: flow-in 450ms 3.3s ease-out both;
+}
+
+.slide-content .slide-conflict li:nth-child(3) strong {
+    color: var(--color-primary);
+}
+
+.slide-content .slide-conflict li:nth-child(3)::before {
+    content: "↓";
+    top: auto;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    width: auto;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    background: none;
+    color: var(--color-primary);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    transform: translateX(-50%);
+}
+
+.slide-content .slide-conflict li:nth-child(3)::after {
+    content: "✓";
+    position: absolute;
+    top: 50%;
+    right: 0.9rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    translate: 0 -50%;
+    animation: lab-tick 400ms 3.8s ease-out both;
+}
+
+.slide-content .slide-conflict > p {
+    max-width: none;
+    margin: 1.2rem 0 0;
+    padding-top: 0.6rem;
+    border-top: 2px solid var(--color-text);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    animation: flow-in 350ms 1.4s ease-out both;
+}
+
+@keyframes conflict-left {
+    from {
+        opacity: 0;
+        transform: translateX(-2rem);
+    }
+}
+
+@keyframes conflict-right {
+    from {
+        opacity: 0;
+        transform: translateX(2rem);
+    }
+}
+
+@keyframes conflict-clash {
+    from {
+        opacity: 0;
+        transform: translate(50%, -50%) scale(0.3) rotate(-45deg);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translate(50%, -50%) scale(1.25);
+    }
+}
+
+/* Claude's steps come after the clash. */
+.slide-content .slide-conflict ~ .slide-after li:nth-child(1) { animation-delay: 1.7s; }
+.slide-content .slide-conflict ~ .slide-after li:nth-child(2) { animation-delay: 2.1s; }
+.slide-content .slide-conflict ~ .slide-after li:nth-child(3) { animation-delay: 2.5s; }
+.slide-content .slide-conflict ~ .slide-after li:nth-child(4) { animation-delay: 2.9s; }
+
+@media (min-width: 900px) {
+    .slide-run:has(> .slide-conflict) {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 599px) {
+    .slide-content .slide-conflict ul {
+        grid-template-columns: 1fr;
+        gap: 2.6rem;
+    }
+
+    .slide-content .slide-conflict li:nth-child(1)::before {
+        top: auto;
+        right: auto;
+        bottom: calc(-1 * 2.6rem / 2 - 3px);
+        left: 50%;
+        transform: translate(-50%, 50%);
+        animation: none;
+    }
+
+    .slide-content .slide-conflict li:nth-child(3) {
+        margin-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slide-conflict,
+    .slide-content .slide-conflict li,
+    .slide-content .slide-conflict li::before,
+    .slide-content .slide-conflict li::after,
+    .slide-content .slide-conflict > p {
+        animation: none;
+    }
+}
+
+/* A command in the heading of the steps: red, in the heading font, no chip. */
+.slide-content .slide-after > h3 code {
+    padding: 0;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    text-transform: none;
+}
+
+/* On a phone, keep the red "Цел" band apart from the red last card of the fixes. */
+@media (max-width: 899px) {
+    .slide-fixes + .slide-goal {
+        margin-top: 1.25rem;
+    }
 }

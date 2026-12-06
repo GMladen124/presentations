@@ -15,10 +15,12 @@ CREATE TABLE presentations (
 CREATE TABLE slides (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     presentation_id INTEGER NOT NULL REFERENCES presentations (id),
+    slug TEXT NOT NULL,
     chapter TEXT NOT NULL,
     title TEXT NOT NULL,
     html TEXT NOT NULL,
     notes TEXT NOT NULL DEFAULT '',
     track TEXT NOT NULL DEFAULT 'all',
-    position INTEGER NOT NULL
+    position INTEGER NOT NULL,
+    UNIQUE (presentation_id, slug)
 );

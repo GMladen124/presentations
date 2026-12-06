@@ -4,15 +4,33 @@
 {% block body_class %}deck-page{% endblock %}
 
 {% block content %}
-<div class="deck" data-deck>
+<div class="deck" data-deck data-track="{{ track }}" data-presentation="{{ presentation['slug'] }}">
     <header class="deck-header">
         <a class="deck-brand" href="{{ url_for('decks.index') }}">Обучение 9300</a>
-        <span class="deck-tag">{{ presentation['slug'].split('-')[0] }}</span>
+        <span class="deck-header-end">
+            {% if choose %}
+                {# The student's path; a click goes back to the slide where it is picked. #}
+                <a class="deck-track" data-track-link
+                   href="{{ url_for('decks.show', slug=presentation['slug'], slide_slug=choose['slug']) }}">
+                    <span data-track-label="all">Избери път</span>
+                    <span data-track-label="python">Път: Python</span>
+                    <span data-track-label="node">Път: Node.js</span>
+                </a>
+            {% endif %}
+            <a class="deck-track" href="{{ url_for('decks.read', slug=presentation['slug']) }}">Четене</a>
+            <span class="deck-tag">{{ presentation['slug'].split('-')[0] }}</span>
+        </span>
     </header>
 
     <div class="deck-stage">
+        {# Slides of the other path come with the page too (hidden), so the path
+           can change without loading the page again. #}
+        {% set on_track = slides | selectattr('track', 'in', ['all', track]) | list %}
+        {% set current = current_slug or (on_track[0]['slug'] if on_track else None) %}
         {% for slide in slides %}
-            <article class="slide" data-slide {% if not loop.first %}hidden{% endif %}>
+            <article class="slide" data-slide data-track="{{ slide['track'] }}"
+                     data-url="{{ url_for('decks.show', slug=presentation['slug'], slide_slug=slide['slug']) }}"
+                     {% if slide['slug'] != current %}hidden{% endif %}>
                 <h1 class="slide-title" data-split>{{ slide['title'] }}</h1>
                 <div class="slide-content">
                     {{ slide['html'] | safe }}
@@ -30,7 +48,7 @@
         <div class="deck-progress" aria-hidden="true"><span data-progress></span></div>
         <div class="deck-nav">
             <button type="button" class="deck-button" data-dir="-1" aria-label="Предишен слайд">←</button>
-            <span class="deck-count"><b data-current>1</b> / <span data-total>{{ slides | length }}</span></span>
+            <span class="deck-count"><b data-current>1</b> / <span data-total>{{ on_track | length }}</span></span>
             <button type="button" class="deck-button" data-dir="1" aria-label="Следващ слайд">→</button>
         </div>
     </footer>

@@ -1,0 +1,41 @@
+{# The search field and its results, in the top bar. The page passes
+   search_action (where the form goes without JavaScript), word, results and min_length. #}
+<form class="search" action="{{ search_action }}" method="get" role="search"
+      data-search data-search-url="{{ url_for('decks.search_slides') }}"
+      data-min-length="{{ min_length }}">
+    <label class="search-label" for="search-q">Търси в слайдовете</label>
+    <div class="search-row">
+        <input class="search-input" id="search-q" type="search" name="q" value="{{ word }}"
+               placeholder="Търси в слайдовете" autocomplete="off" data-search-input>
+        <button class="search-button" type="submit">Търси</button>
+    </div>
+</form>
+
+<div class="search-results" data-search-results aria-live="polite">
+    {% if word|length >= min_length %}
+        {% if results %}
+            <ol class="search-list">
+                {% for result in results %}
+                    <li>
+                        <a class="search-hit"
+                           href="{{ url_for('decks.show', slug=result.presentation_slug, slide_slug=result.slug) }}">
+                            <span class="search-hit-deck">{{ result.presentation }}</span>
+                            <span class="search-hit-title">
+                                {%- for piece in result.title -%}
+                                    {%- if piece.match %}<mark>{{ piece.text }}</mark>{% else %}{{ piece.text }}{% endif -%}
+                                {%- endfor -%}
+                            </span>
+                            <span class="search-hit-text">
+                                {%- for piece in result.snippet -%}
+                                    {%- if piece.match %}<mark>{{ piece.text }}</mark>{% else %}{{ piece.text }}{% endif -%}
+                                {%- endfor -%}
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="search-empty">Няма слайдове с „{{ word }}“.</p>
+        {% endif %}
+    {% endif %}
+</div>

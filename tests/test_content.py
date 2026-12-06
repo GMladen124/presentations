@@ -1,3 +1,5 @@
+import re
+
 from flask_template import content
 
 
@@ -121,3 +123,29 @@ def test_checklist_items_get_a_box(tmp_path):
     html = content.parse_file(path)["slides"][0]["html"]
     assert 'class="slide-check" data-check' in html
     assert "[ ]" not in html
+
+
+def test_every_slide_has_a_unique_short_address():
+    for presentation in content.read_all():
+        slugs = [slide["slug"] for slide in presentation["slides"]]
+        assert len(slugs) == len(set(slugs)), presentation["slug"]
+        assert all(re.fullmatch(r"[a-z0-9-]+", slug) for slug in slugs)
+
+
+def test_the_python_and_node_versions_get_the_track_in_the_address():
+    first = content.read_all()[0]
+    slugs = [slide["slug"] for slide in first["slides"]]
+    assert "a2b" in slugs
+    assert "d6-python" in slugs and "d6-node" in slugs
+
+
+def test_a_track_link_becomes_a_pick_button(tmp_path):
+    path = tmp_path / "test.md"
+    path.write_text(
+        "# Заглавие\n\n## C1. Избери\n`track: all`\n\n"
+        "[Избирам Python](?track=python)\n",
+        encoding="utf8",
+    )
+    html = content.parse_file(path)["slides"][0]["html"]
+    assert 'class="slide-pick" data-track-pick="python" href="?track=python"' in html
+    assert 'target="_blank"' not in html

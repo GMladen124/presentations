@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ presentation['title'] }} · четене{% endblock %}
+{% block body_class %}read-page{% endblock %}
+
+{% block content %}
+<div class="reading" data-reading data-track="{{ track }}">
+    <header class="deck-header reading-header">
+        <a class="deck-brand" href="{{ url_for('decks.index') }}">Обучение 9300</a>
+
+        {% with search_action=url_for('decks.read', slug=presentation['slug']) %}{% include 'decks/_search.html' %}{% endwith %}
+
+        <span class="deck-header-end">
+            {% if choose %}
+                <a class="deck-track" href="#slide-{{ choose['slug'] }}">
+                    <span data-track-label="all">Избери път</span>
+                    <span data-track-label="python">Път: Python</span>
+                    <span data-track-label="node">Път: Node.js</span>
+                </a>
+            {% endif %}
+            <a class="deck-track" href="{{ url_for('decks.show', slug=presentation['slug']) }}">Презентация</a>
+            <span class="deck-tag">Четене</span>
+        </span>
+    </header>
+
+    <h1 class="reading-title">{{ presentation['title'] }}</h1>
+
+    <nav class="reading-toc" id="contents" aria-label="Съдържание">
+        <h2 class="reading-toc-title">Съдържание</h2>
+        <ol>
+            {% for slide in slides %}
+                <li><a href="#slide-{{ slide['slug'] }}">{{ slide['title'] }}</a></li>
+            {% endfor %}
+        </ol>
+    </nav>
+
+    {% for slide in slides %}
+        <section class="reading-slide" id="slide-{{ slide['slug'] }}">
+            <h2 class="slide-title reading-slide-title">{{ slide['title'] }}</h2>
+            <div class="slide-content">
+                {{ slide['html'] | safe }}
+            </div>
+            <p class="reading-slide-links">
+                <a href="#contents">↑ Съдържание</a>
+                <a href="{{ url_for('decks.show', slug=presentation['slug'], slide_slug=slide['slug']) }}">На цял екран →</a>
+            </p>
+        </section>
+    {% else %}
+        <p>Тази презентация още не е заредена. Пусни <code>seed-db</code>.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/read.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/copy.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/checklist.js') }}" defer></script>
+{% endblock %}

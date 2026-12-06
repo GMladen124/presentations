@@ -1,7 +1,8 @@
 /* The checklist slides: a click on a box ticks the row off (and back on).
    Ticks are remembered in this browser, so students can come back to the list later. */
 
-const CHECKLIST_KEY = "checklist:" + location.pathname;
+// One list per presentation ("/presentation/<name>"), whichever slide link opened it.
+const CHECKLIST_KEY = "checklist:" + location.pathname.split("/").slice(0, 3).join("/");
 
 function loadTicks() {
     try {

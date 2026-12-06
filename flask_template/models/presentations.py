@@ -29,8 +29,9 @@ def get_first():
 def replace_all(presentations):
     """Delete every presentation and its slides, then save the new ones.
 
-    Each item is a dict with slug, title and slides (dicts with chapter,
-    title, html, notes, track).
+    Each item is a dict with slug, title and slides (dicts with slug,
+    chapter, title, html, notes, track; without a slug the slide's number
+    is its address).
     """
     db = get_db()
     db.execute("DELETE FROM slides")
@@ -43,10 +44,11 @@ def replace_all(presentations):
         for slide_position, slide in enumerate(presentation["slides"]):
             db.execute(
                 "INSERT INTO slides"
-                " (presentation_id, chapter, title, html, notes, track, position)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                " (presentation_id, slug, chapter, title, html, notes, track, position)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     cursor.lastrowid,
+                    slide.get("slug") or f"{slide_position + 1}",
                     slide["chapter"],
                     slide["title"],
                     slide["html"],

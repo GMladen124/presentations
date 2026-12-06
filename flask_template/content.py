@@ -32,6 +32,9 @@ CHECK_BOX = (
     ' aria-pressed="false" aria-label="Готово"></button>'
 )
 
+# A link that picks a path: "?track=python" or "?track=node".
+PICK_LINK = re.compile(r'<p><a href="\?track=(?P<track>python|node)">')
+
 # A paragraph that is only a link with a picture: a big button to a website.
 LINK_CARD = re.compile(r'<a href="(?P<href>[^"]+)"><img ')
 
@@ -55,6 +58,13 @@ def _render(text):
     )
     # Links to other websites open in a new tab, so the slides stay open.
     html = html.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
+    # "[Избирам Python](?track=python)" on the "Избери шаблон" slide becomes
+    # the button that picks the student's path (js/deck.js).
+    html = PICK_LINK.sub(
+        r'<p class="slide-pick-row"><a class="slide-pick"'
+        r' data-track-pick="\g<track>" href="?track=\g<track>">',
+        html,
+    )
     # Every code block gets a "Copy" button (added by js/copy.js).
     html = html.replace("<pre><code", "<pre data-copy><code")
     # Checkboxes in the checklists: "[ ]" becomes a box you can tick off
@@ -80,6 +90,26 @@ def _split_notes(body):
     return text, notes
 
 
+# Letters in the slide codes ("A2б") written with Latin letters for the link.
+LATIN = str.maketrans({"б": "b", "в": "v", "г": "g", "д": "d"})
+
+
+def _add_slugs(slides):
+    """Give every slide a short address for its link, e.g. "a2b".
+
+    The code of the slide is used ("A2б" -> "a2b"). When two slides share a
+    code (the Python and the Node.js version), the track is added:
+    "d6-python" and "d6-node".
+    """
+    codes = [slide["code"].lower().translate(LATIN) for slide in slides]
+    for slide, code in zip(slides, codes, strict=True):
+        slug = re.sub(r"[^a-z0-9]+", "-", code).strip("-")
+        if codes.count(code) > 1:
+            slug = f"{slug}-{slide['track']}"
+        slide["slug"] = slug
+        del slide["code"]
+
+
 def parse_file(path):
     """Turn one content/*.md file into a presentation dict."""
     lines = path.read_text(encoding="utf8").splitlines()
@@ -100,6 +130,7 @@ def parse_file(path):
         text, notes = _split_notes(raw)
         slides.append(
             {
+                "code": current["code"],
                 "chapter": current["chapter"],
                 "title": current["title"],
                 "html": _render(text),
@@ -119,7 +150,11 @@ def parse_file(path):
                 save_slide()
                 # Titles are plain text: `code` marks would show as backticks.
                 title_text = match.group("title").replace("`", "")
-                current = {"chapter": chapter, "title": title_text}
+                current = {
+                    "chapter": chapter,
+                    "title": title_text,
+                    "code": match.group("code"),
+                }
                 body = []
                 continue
 
@@ -138,6 +173,7 @@ def parse_file(path):
             body.append(line)
 
     save_slide()
+    _add_slugs(slides)
     return {
         "slug": path.stem,
         "title": title,

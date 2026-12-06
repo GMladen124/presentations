@@ -4,7 +4,8 @@
 {% block body_class %}deck-page{% endblock %}
 
 {% block content %}
-<div class="deck" data-deck data-track="{{ track }}" data-presentation="{{ presentation['slug'] }}">
+<div class="deck" data-deck data-track="{{ track }}" data-presentation="{{ presentation['slug'] }}"
+     {% if not current_slug %}data-resume{% endif %}>
     <header class="deck-header">
         <a class="deck-brand" href="{{ url_for('decks.index') }}">Обучение 9300</a>
         <span class="deck-header-end">

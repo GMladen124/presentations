@@ -91,10 +91,10 @@ output: /Users/maria | папката, в която „стои“ термин
 ```demo
 title: Спри командата
 prompt: $
-type: ping github.com
-output: 64 bytes from github.com: time=21 ms
-output: 64 bytes from github.com: time=20 ms
-output: 64 bytes from github.com: time=22 ms
+type: ping google.com
+output: 64 bytes from google.com: time=21 ms
+output: 64 bytes from google.com: time=20 ms
+output: 64 bytes from google.com: time=22 ms
 keys: Ctrl + C | и на Mac (не Cmd)
 output: ^C | командата спря, пишеш отново
 ```
@@ -105,8 +105,8 @@ output: ^C | командата спря, пишеш отново
 **Цел:** пускаш команда и знаеш как да я спреш.
 
 > **Бележки:** Напиши `pwd` на живо: работи навсякъде, и в PowerShell (там показва `C:\Users\...`).
-> После `ping github.com` и го спри с `Ctrl + C`. На Windows `ping` спира сам след 4 реда, затова
-> покажи `ping -t github.com`. Кажи, че `Ctrl + C` е „аварийната спирачка“: ако нещо виси, натисни го.
+> После `ping google.com` и го спри с `Ctrl + C`. На Windows `ping` спира сам след 4 реда, затова
+> покажи `ping -t google.com`. Кажи, че `Ctrl + C` е „аварийната спирачка“: ако нещо виси, натисни го.
 
 ---
 
@@ -385,6 +385,34 @@ output: ✓ Logged in as maria | готово
 
 ---
 
+## B4в. Git: кой си ти
+`track: all`
+
+**Git подписва всяка промяна с име и имейл. Кажи му ги веднъж: имейлът е същият като в GitHub.**
+
+<div class="slide-options" markdown>
+**Името ти**
+
+```
+git config --global user.name "Мария Иванова"
+```
+
+**Имейлът от GitHub**
+
+```
+git config --global user.email "maria@example.com"
+```
+</div>
+
+**Цел:** `git config --global user.email` показва имейла от GitHub.
+
+> **Бележки:** `gh auth login` не прави това. Без него първото записване (`/save`) спира с „Author
+> identity unknown“ (често на Windows) или минава с име като `maria@MacBook.local` и GitHub не го свързва
+> с акаунта. Кавичките остават, името може и на кирилица. Имейлът трябва да е същият, с който е
+> акаунтът в GitHub (github.com → Settings → Emails). Прави се веднъж за компютъра, не за всеки проект.
+
+---
+
 ## B5. Речник (1/2)
 `track: all`
 
@@ -607,6 +635,38 @@ code --install-extension ms-python.python
 > Ако VS Code пита „Select Python interpreter“ след отваряне на проекта: този в папката `.venv`
 > (създава го uv при първото стартиране). Не е задължително за работа с Claude, но кодът се чете
 > по-лесно.
+
+---
+
+## C3б. Python: Node.js за дизайнера
+`track: python`
+
+**Дизайнерът инсталира и Node.js: с него Claude търси вдъхновение в Awwwards. Трябва LTS версия, 22.13 или по-нова.**
+
+[![](/static/img/nodejs.svg) nodejs.org/en/download](https://nodejs.org/en/download)
+
+<div class="slide-options" markdown>
+**Windows**
+
+```
+winget install OpenJS.NodeJS.LTS
+```
+
+**Mac**
+
+```
+brew install node
+```
+</div>
+
+**Цел:** в нов терминал `node --version` показва 22.13 или повече.
+
+> **Бележки:** Само за дизайнера на отбора; останалите могат да пропуснат. Проектът си остава на
+> Python: Node.js е нужен само за добавката `awwwards` (`.mcp.json`) и по желание за прегледа в браузър
+> (Playwright). Без него `/new-design` пак работи, но без търсенето в Awwwards, а `/mcp` показва
+> *awwwards* като *failed*. Linux: бутона → *Linux* → командите оттам (през nvm); `apt` дава твърде
+> стара версия. Без `brew` на Mac: LTS инсталатора (`.pkg`) от сайта. По-стара Node: LTS отново върху
+> нея.
 
 ---
 
@@ -1114,7 +1174,7 @@ npm run dev
 </div>
 </div>
 
-**Цел:** договорката: backend подава данните, дизайнерът решава как изглеждат. Нова страница? Първо се разберете как се казва и какво показва.
+**Цел:** говорете си: комуникацията в отбора е най-важна за успеха.
 
 > **Бележки:** Нека отборите изберат роли сега. Ролите са фокус, не ключалка: всеки може да пипне всичко,
 > но е добре да каже на съотборника, за да не се застъпват. Във втората част Claude ще пита за ролята при всеки старт.
@@ -1152,7 +1212,7 @@ npm run dev
 </div>
 </div>
 
-**Цел:** договорката: backend подава данните, дизайнерът решава как изглеждат. Нова страница? Първо се разберете как се казва и какво показва.
+**Цел:** говорете си: комуникацията в отбора е най-важна за успеха.
 
 > **Бележки:** Нека отборите изберат роли сега. Ролите са фокус, не ключалка: всеки може да пипне всичко,
 > но е добре да каже на съотборника, за да не се застъпват. Във втората част Claude ще пита за ролята при всеки старт.

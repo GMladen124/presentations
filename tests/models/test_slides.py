@@ -94,3 +94,16 @@ def test_all_on_track_covers_every_presentation(app):
     assert [row["title"] for row in found] == ["Всички", "Python", "Още"]
     assert found[0]["presentation_title"] == "Първа"
     assert found[2]["presentation_slug"] == "second"
+
+
+def test_all_slides_covers_every_track_and_presentation(app):
+    with app.app_context():
+        presentations.replace_all(SAMPLE)
+        found = slides.get_all_slides()
+    assert [row["title"] for row in found] == ["Всички", "Python", "Node"]
+    assert found[0]["presentation_slug"]
+
+
+def test_all_slides_without_data_is_empty(app):
+    with app.app_context():
+        assert slides.get_all_slides() == []

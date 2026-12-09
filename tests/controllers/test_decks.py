@@ -196,8 +196,7 @@ def test_read_shows_only_the_slides_of_the_path(app, client):
     app.test_cli_runner().invoke(args=["seed-db"])
     common = client.get(READ).get_data(as_text=True)
     python = client.get(f"{READ}?track=python").get_data(as_text=True)
-    count = 'class="reading-slide"'
-    assert python.count(count) > common.count(count)
+    assert len(_reading_slugs(python)) > len(_reading_slugs(common))
     assert 'data-reading data-track="python"' in python
     # The path picked here is remembered for the deck too.
     assert _track_of_deck(client.get(DECK).get_data(as_text=True)) == "python"
@@ -271,7 +270,13 @@ def test_every_slide_link_opens_exactly_that_slide(app, client):
 
 
 def _reading_slugs(html):
-    return set(re.findall(r'<section class="reading-slide" id="slide-([\w-]+)"', html))
+    """The slides reading mode shows (the other path's come hidden)."""
+    sections = re.findall(
+        r'<section class="reading-slide" id="slide-([\w-]+)"'
+        r' data-track="\w+"\s*(hidden)?',
+        html,
+    )
+    return {slug for slug, hidden in sections if not hidden}
 
 
 def test_read_filters_the_slides_by_path(app, client):
@@ -306,31 +311,35 @@ def test_index_has_one_qr_code_of_the_site(client):
     assert 'class="qr-url">http://localhost/<' in html
 
 
-def test_search_finds_slides_as_json(app, client):
-    app.test_cli_runner().invoke(args=["seed-db"])
-    data = client.get("/search?q=commit").get_json()
-    assert data["word"] == "commit"
-    assert data["results"]
-    first = data["results"][0]
-    assert first["url"].startswith("/presentation/")
-    assert any(piece["match"] for piece in first["snippet"] + first["title"])
+def test_search_index_has_every_slide_as_json(app, client):
+    """js/search.js searches this list in the browser."""
+    for_tracks = _seeded_slides(app)
+    data = client.get("/search-index.json").get_json()
+    assert data["min_length"] == 2
+    assert len(data["slides"]) == sum(len(s) for _, s in for_tracks)
+    first = data["slides"][0]
+    assert first["presentation"].startswith("Част 1: локалната среда")
+    assert first["track"] == "all"
+    assert "<" not in first["text"]
     # The link opens a slide that exists.
     assert client.get(first["url"]).status_code == 200
 
 
-def test_search_shows_only_the_students_path(app, client):
+def test_search_index_marks_the_path_of_each_slide(app, client):
     app.test_cli_runner().invoke(args=["seed-db"])
-    word = "uv"
-    client.set_cookie("track", "node")
-    node = client.get(f"/search?q={word}").get_json()["results"]
-    client.set_cookie("track", "python")
-    python = client.get(f"/search?q={word}").get_json()["results"]
-    assert len(python) > len(node)
+    tracks = {s["track"] for s in client.get("/search-index.json").get_json()["slides"]}
+    assert tracks == {"all", "python", "node"}
 
 
-def test_search_with_one_letter_finds_nothing(app, client):
+def test_search_index_without_data_is_empty(client):
+    assert client.get("/search-index.json").get_json()["slides"] == []
+
+
+def test_deck_without_a_slide_in_the_link_can_resume_in_the_browser(app, client):
+    """The saved copy has no cookies on the server: js/deck.js picks the last slide."""
     app.test_cli_runner().invoke(args=["seed-db"])
-    assert client.get("/search?q=a").get_json()["results"] == []
+    assert "data-resume" in client.get(DECK).get_data(as_text=True)
+    assert "data-resume" not in client.get(f"{DECK}/a3").get_data(as_text=True)
 
 
 def test_index_lists_search_results_without_javascript(app, client):

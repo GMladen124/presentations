@@ -29,13 +29,15 @@
         <h2 class="reading-toc-title">Съдържание</h2>
         <ol>
             {% for slide in slides %}
-                <li><a href="#slide-{{ slide['slug'] }}">{{ slide['title'] }}</a></li>
+                <li data-track="{{ slide['track'] }}" {% if slide['track'] not in ('all', track) %}hidden{% endif %}><a href="#slide-{{ slide['slug'] }}">{{ slide['title'] }}</a></li>
             {% endfor %}
         </ol>
     </nav>
 
     {% for slide in slides %}
-        <section class="reading-slide" id="slide-{{ slide['slug'] }}">
+        {# The other path's slides come hidden; js/read.js shows them when the path changes. #}
+        <section class="reading-slide" id="slide-{{ slide['slug'] }}" data-track="{{ slide['track'] }}"
+                 {% if slide['track'] not in ('all', track) %}hidden{% endif %}>
             <h2 class="slide-title reading-slide-title">{{ slide['title'] }}</h2>
             <div class="slide-content">
                 {{ slide['html'] | safe }}

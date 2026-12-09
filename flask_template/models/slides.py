@@ -74,3 +74,23 @@ def get_all_on_track(track="all"):
         )
         .fetchall()
     )
+
+
+def get_all_slides():
+    """Return the slides of every presentation, of all tracks, in order.
+
+    Each row also carries its presentation's slug and title, for search.
+    """
+    return (
+        get_db()
+        .execute(
+            "SELECT slides.*,"
+            " presentations.slug AS presentation_slug,"
+            " presentations.title AS presentation_title"
+            " FROM slides"
+            " JOIN presentations ON presentations.id = slides.presentation_id"
+            " ORDER BY presentations.position, presentations.id,"
+            " slides.position, slides.id"
+        )
+        .fetchall()
+    )
